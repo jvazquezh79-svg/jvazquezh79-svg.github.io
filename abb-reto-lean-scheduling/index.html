@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reto Lean Scheduling · CONWIP, POLCA y Heijunka + kanban · ABB MTY 1.0</title>
+<style>
+:root{--red:#E0000D;--red2:#A3000A;--ink:#1A1A1A;--g1:#3C3C3C;--g2:#6B6B6B;--g3:#BDBDBD;--light:#F2F2F2;--pink:#FBEDEE;--green:#2F7D32;--amber:#B26A00}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#FAFAFA}
+button,input,select{font:inherit}
+.top{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #E3E3E3}
+.top .in{max-width:1440px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column}
+.brand .k{color:var(--red);font-weight:700;letter-spacing:2px;font-size:11px}
+.brand b{font-size:18px}
+.sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--light);font-size:13px;font-weight:600;color:var(--g1)}
+.chip.red{background:var(--red);color:#fff}
+.lang{display:inline-flex;border:1px solid var(--g3);border-radius:10px;overflow:hidden}
+.lang button{border:0;background:#fff;padding:8px 12px;font-weight:700;cursor:pointer;min-height:40px}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:10px;border:1px solid var(--g3);background:#fff;color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}.btn.primary:hover{background:var(--red2)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:16px;height:16px}
+.wrap{max-width:1440px;margin:0 auto;padding:18px 20px 40px}
+.card{background:#fff;border:1px solid #E3E3E3;border-radius:14px;padding:18px 20px}
+h1{font-size:30px;line-height:36px;margin:4px 0 8px}
+h2{font-size:20px;margin:0 0 10px}
+h3{font-size:16px;margin:16px 0 8px}
+p{line-height:1.5}
+.muted{color:var(--g2)}
+.homegrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-top:14px}
+@media (max-width:1000px){.homegrid{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #EAEAEA;vertical-align:top}
+th{background:var(--light);font-weight:700}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-weight:700;font-size:14px}
+.field input,.field select{padding:10px 12px;border:1px solid var(--g3);border-radius:10px;min-height:44px;font-size:15px}
+.steps{margin:0;padding-left:20px;line-height:1.6;color:var(--g1)}
+.play{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);gap:14px;align-items:start}
+@media (max-width:1150px){.play{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border:1px solid var(--g3);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;cursor:pointer;min-height:38px;color:var(--g1)}
+.tabs button[aria-selected="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:#fff;border:1px solid #E3E3E3;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.seg{display:inline-flex;border:1px solid var(--g3);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:8px 12px;font-weight:600;font-size:13px;cursor:pointer;min-height:38px;color:var(--g1)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.ctl{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--g1)}
+.ctl label{font-weight:600}
+.ctl output{font-weight:800;color:var(--ink);min-width:18px;text-align:right}
+.ctl input[type=range]{width:90px;accent-color:var(--red)}
+select.sm{padding:6px 8px;border:1px solid var(--g3);border-radius:8px;min-height:38px}
+.stage{background:#fff;border:1px solid #E3E3E3;border-radius:12px;overflow:hidden}
+.stage canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.stage:fullscreen{display:flex;align-items:center;justify-content:center;background:#fff}
+.stage:fullscreen canvas{width:auto;height:100%;max-width:100%}
+.readout{margin-top:8px;background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;font-size:15px;line-height:1.5}
+.readout b{color:#FF8A8F}
+.readout .stop{display:block;margin-top:6px;color:#FFD27A;font-weight:700}
+.chartcard{margin-top:8px;padding:12px 14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--g1);margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:20px;height:4px;border-radius:2px}
+#chart{width:100%;height:auto;aspect-ratio:1200/300;display:block}
+.map{padding:14px 16px}
+.maprow{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.maprow .lab{width:130px;font-weight:700;color:var(--g1)}
+.dot{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:2px solid var(--g3);color:var(--g2);background:#fff}
+.dot.cur{border-color:var(--red);color:var(--red);box-shadow:0 0 0 3px #FBD5D7}
+.dot.ok{background:var(--green);border-color:var(--green);color:#fff}
+.dot.part{background:#F2A900;border-color:#F2A900;color:#1A1A1A}
+.dot.bad{background:#9E9E9E;border-color:#9E9E9E;color:#fff}
+.chal{margin-top:12px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.bdg{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--light);color:var(--g1)}
+.bdg.lv{background:var(--ink);color:#fff}
+.bdg.pt{background:var(--pink);color:var(--red2)}
+.chal h2{font-size:19px;line-height:25px;margin:4px 0 8px}
+.ctx{font-size:14px;color:var(--g1);line-height:1.5;margin:0 0 8px}
+.task{font-size:15px;line-height:1.5;margin:0 0 10px}
+.scen{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--light);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--g1);margin-bottom:10px}
+.opts{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--g3);border-radius:10px;padding:10px 12px;cursor:pointer;font-size:14px;line-height:1.4;background:#fff}
+.opt input{margin-top:3px;accent-color:var(--red)}
+.opt.right{border-color:var(--green);background:#EEF7EE}
+.opt.wrong{border-color:var(--red);background:var(--pink)}
+.num{display:flex;align-items:center;gap:8px;margin:6px 0 10px}
+.num input{width:140px;padding:10px 12px;border:1px solid var(--g3);border-radius:10px;font-size:16px;min-height:44px}
+.matchrow{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:8px;align-items:center;margin-bottom:8px;font-size:14px}
+.matchrow select{padding:8px;border:1px solid var(--g3);border-radius:8px;min-height:40px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.hint{background:#FFF7E0;border:1px solid #F2D48A;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.fb{border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:10px}
+.fb.ok{background:#EEF7EE;border:1px solid #9CCB9E}
+.fb.no{background:var(--pink);border:1px solid #F0A3A8}
+.fb.end{background:var(--light);border:1px solid #D9D9D9}
+.res-top{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:stretch}
+@media (max-width:900px){.res-top{grid-template-columns:1fr}}
+.score{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.score .n{font-size:72px;font-weight:800;line-height:1}
+.score .band{margin-top:8px;font-weight:800;font-size:18px}
+.bars .row{display:grid;grid-template-columns:170px minmax(0,1fr) 70px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bars .tr{height:16px;background:var(--light);border-radius:8px;overflow:hidden}
+.bars .fl{height:100%;border-radius:8px}
+.foot{margin-top:18px;padding-top:12px;border-top:1px solid #E3E3E3;font-size:12px;color:var(--g2);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.refs p{margin:0 0 6px;padding-left:24px;text-indent:-24px;font-size:13px;line-height:1.45;color:var(--g1)}
+.guide{position:sticky;top:var(--hh,64px);z-index:9;background:#fff;border:1px solid #E3E3E3;border-radius:12px;padding:10px 14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.g-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px}
+.g-round{background:var(--red);color:#fff;font-weight:800;border-radius:999px;padding:4px 10px}
+.g-mis{color:var(--g1);flex:1;min-width:240px}
+.g-prog{font-weight:700;color:var(--g2)}
+.g-steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px;padding:0}
+.g-steps li{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px 4px 4px;border-radius:999px;background:var(--light);color:var(--g2)}
+.g-steps li .n{width:22px;height:22px;flex:none;border-radius:50%;background:#fff;border:2px solid var(--g3);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+.g-steps li.done{background:#EEF7EE;color:#1E5B21;padding:4px}.g-steps li.done .n{background:var(--green);border-color:var(--green);color:#fff}
+.g-steps li.cur{background:var(--pink);color:var(--ink);font-weight:700;outline:2px solid var(--red)}.g-steps li.cur .n{border-color:var(--red);color:var(--red)}
+.g-steps li[data-ack]{cursor:pointer}
+.g-now{font-size:15px;line-height:1.4}.g-how{font-size:14px;color:var(--g1);margin-top:2px;line-height:1.45}.g-watch{font-size:14px;color:#6B4300;background:#FFF4D6;border-radius:8px;padding:4px 10px;margin-top:6px;display:inline-block}.g-lab{font-weight:800;color:var(--red)}
+.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,0,13,.6)}50%{box-shadow:0 0 0 7px rgba(224,0,13,0)}}
+#answer{border-radius:10px}
+@media (prefers-reduced-motion: reduce){.pulse{animation:none;outline:3px solid var(--red)}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+.mbox{background:#fff;border-radius:14px;max-width:880px;width:100%;padding:20px 24px}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.gq{width:100%;padding:10px 12px;border:1px solid var(--g3);border-radius:10px;min-height:44px;margin:8px 0 12px;font-size:15px}
+.gi{padding:8px 0;border-bottom:1px solid #EEE}.gi dt{font-weight:800}.gi dd{margin:2px 0 0;color:var(--g1);font-size:14px;line-height:1.45}
+#tour{position:fixed;inset:0;z-index:60}
+.t-hl{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);outline:3px solid #fff;transition:all .25s;pointer-events:none}
+.t-tip{position:fixed;background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.t-n{font-size:12px;font-weight:800;color:var(--red)}.t-tip p{margin:6px 0 10px;font-size:15px;line-height:1.45}
+#report{display:none}
+a{color:var(--red2)}
+@media (max-width:800px){.top{position:static}.guide{position:static}}
+.hidden{display:none !important}
+@media print{
+  @page{size:letter;margin:14mm 14mm 16mm}
+  body{background:#fff}
+  body>*:not(#report){display:none !important}
+  #report{display:block !important;font-size:11pt;color:#1A1A1A}
+  #report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rp-page{break-after:page}
+  .rp-page:last-child{break-after:auto}
+  .rp-h{border-bottom:3px solid #E0000D;padding-bottom:8px;margin-bottom:12px}
+  .rp-h .k{color:#E0000D;font-weight:700;letter-spacing:2px;font-size:9pt}
+  .rp-h h1{font-size:20pt;margin:4px 0}
+  .rp-grid{display:grid;grid-template-columns:180px 1fr;gap:14px}
+  .rp-score{border:2px solid #1A1A1A;border-radius:10px;text-align:center;padding:10px}
+  .rp-score .n{font-size:44pt;font-weight:800;line-height:1}
+  #report table{font-size:9.5pt}
+  #report th,#report td{padding:5px 6px}
+  .rp-f{margin-top:12px;font-size:8.5pt;color:#6B6B6B;border-top:1px solid #DDD;padding-top:6px}
+  .bars .row{grid-template-columns:150px 1fr 60px;margin:5px 0;font-size:10pt}
+}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <div class="brand"><span class="k" id="t_k"></span><b id="t_title"></b></div>
+  <span class="sp"></span>
+  <span class="chip hidden" id="teamchip"></span>
+  <span class="chip hidden" id="timer"></span>
+  <button class="btn" id="aboutbtn"></button>
+  <button class="btn" id="glossbtn"></button>
+  <button class="btn hidden" id="helpbtn"></button>
+  <div class="lang" role="group" aria-label="Idioma / Language"><button id="l_es" aria-pressed="true">ES</button><button id="l_en" aria-pressed="false">EN</button></div>
+  <button class="btn" id="newbtn"></button>
+</div></div>
+
+<div class="wrap" id="screen"></div>
+<div id="report"></div>
+
+<script>
+"use strict";
+let LANG = 'es';
+const T = (es, en) => LANG === 'es' ? es : en;
+const TX = o => (o == null ? '' : typeof o === 'string' ? o : (o[LANG] != null ? o[LANG] : o.es));
+// ================= drawing helpers =================
+const K = {red:'#E0000D', redL:'#FF8A8F', ink:'#1A1A1A', g1:'#3C3C3C', g2:'#6B6B6B', line:'#BDBDBD', light:'#F2F2F2', white:'#FFFFFF',
+  green:'#2F7D32', orange:'#FF7300', pink:'#FBEDEE', item:'#E6E6E6', itemS:'#8A8A8A', cGray:'#8C8C8C', faint:'#EDEDED'};
+const FF = 'Inter, "Segoe UI", Arial, sans-serif';
+const FPS = 30, DT = 1 / FPS;
+function font(sz, w) { g.font = `${w || 400} ${sz}px ${FF}`; }
+function tw(s, sz, w) { font(sz, w); return g.measureText(s).width; }
+function text(s, x, y, sz, c, w, al, a) {
+  font(sz, w); g.globalAlpha = a == null ? 1 : a; g.fillStyle = c || K.ink; g.textAlign = al || 'left'; g.textBaseline = 'alphabetic';
+  g.fillText(s, x, y); g.globalAlpha = 1;
+}
+function rrPath(x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2)); g.beginPath();
+  g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+function box(x, y, w, h, r, o) {
+  o = o || {}; if (w <= 0 || h <= 0) return; rrPath(x, y, w, h, r);
+  g.globalAlpha = o.a == null ? 1 : o.a;
+  if (o.fill) { g.fillStyle = o.fill; g.fill(); }
+  if (o.stroke) { g.strokeStyle = o.stroke; g.lineWidth = o.lw || 2; g.setLineDash(o.dash || []); g.stroke(); g.setLineDash([]); }
+  g.globalAlpha = 1;
+}
+function line(pts, c, lw, o) {
+  o = o || {}; g.globalAlpha = o.a == null ? 1 : o.a; g.strokeStyle = c; g.lineWidth = lw || 3; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.setLineDash(o.dash || []); g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+  g.stroke(); g.setLineDash([]);
+  if (o.head) {
+    const [x0, y0] = pts[pts.length - 2], [x1, y1] = pts[pts.length - 1], an = Math.atan2(y1 - y0, x1 - x0), L = 6 + (lw || 3) * 3;
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - L * Math.cos(an - 0.45), y1 - L * Math.sin(an - 0.45));
+    g.lineTo(x1 - L * Math.cos(an + 0.45), y1 - L * Math.sin(an + 0.45)); g.closePath(); g.fillStyle = c; g.fill();
+  }
+  g.globalAlpha = 1;
+}
+function ring(x, y, w, h, t, c) { box(x - 8, y - 8, w + 16, h + 16, 18, {stroke: c || K.red, lw: 5, a: 0.55 + 0.45 * Math.sin(t * 6)}); }
+function glow(x, y, r, t, c) { g.globalAlpha = 0.4 + 0.3 * Math.sin(t * 7); g.strokeStyle = c || K.red; g.lineWidth = 5; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.globalAlpha = 1; }
+function kpi(x, y, w, label, val, c) { box(x, y, w, 64, 12, {fill: K.light}); text(label, x + 16, y + 26, 16, K.g2, 600); text(val, x + 16, y + 54, 24, c || K.ink, 800); }
+function richLines(s, sz, maxw) {
+  const words = []; s.split('**').forEach((p, i) => p.split(' ').forEach(w => { if (w) words.push([w, i % 2 === 1]); }));
+  const sp = tw(' ', sz, 400); const lines = []; let cur = [], cw = 0;
+  for (const [wd, b] of words) {
+    const ww = tw(wd, sz, b ? 700 : 400);
+    const glue = cur.length && (/^[.,;:)]/.test(wd) || cur[cur.length - 1][0].endsWith('('));
+    if (cur.length && !glue && cw + sp + ww > maxw) { lines.push(cur); cur = []; cw = 0; }
+    cw += (glue ? 0 : (cur.length ? sp : 0)) + ww; cur.push([wd, b, ww, glue]);
+  }
+  if (cur.length) lines.push(cur); return {lines, sp};
+}
+function rich(s, x, y, sz, maxw, c, bc) {
+  const {lines, sp} = richLines(s, sz, maxw);
+  lines.forEach((ln, i) => { let xx = x; ln.forEach(([wd, b, ww, glue], k) => { if (k && !glue) xx += sp; text(wd, xx, y + i * sz * 1.32, sz, b ? bc : c, b ? 700 : 400); xx += ww; }); });
+  return lines.length;
+}
+function cvBand(num, s) {
+  box(64, 812, 1792, 168, 18, {fill: K.ink});
+  g.beginPath(); g.arc(126, 896, 30, 0, 7); g.fillStyle = K.red; g.fill();
+  text(String(num), 126, 908, 30, K.white, 800, 'center');
+  const n = richLines(s, 34, 1620).lines.length;
+  rich(s, 184, 896 - (n - 1) * 34 * 1.32 / 2 + 12, 34, 1620, K.white, K.redL);
+}
+function cvHeader(title, modeLabel, modeOn) {
+  text(T('RETO LEAN SCHEDULING · ABB MTY 1.0','LEAN SCHEDULING CHALLENGE · ABB MTY 1.0'), 64, 52, 18, K.red, 700);
+  text(title, 64, 100, 40, K.ink, 800);
+  const w = tw(modeLabel, 18, 700) + 40; box(64, 128, w, 40, 20, {fill: modeOn ? K.red : K.g1}); text(modeLabel, 84, 154, 18, K.white, 700);
+}
+function cvFooter() {
+  text(T('© 2027 Jesús Vázquez Hernández, Ph.D. Todos los derechos reservados · Confidential and Proprietary · linkedin.com/in/jvazquezh/','© 2027 Jesús Vázquez Hernández, Ph.D. All rights reserved · Confidential and Proprietary · linkedin.com/in/jvazquezh/'), 64, 1048, 16, K.g2);
+  text(T('Curso Lean Tools · ABB MTY 1.0','Lean Tools course · ABB MTY 1.0'), 1856, 1048, 16, K.g2, 400, 'right');
+}
+class Mover {
+  constructor(x, y, sp) { this.x = x; this.y = y; this.way = []; this.tx = x; this.ty = y; this.speed = sp || 700; this.onWay = null; }
+  go(pts, tx, ty) { if (tx === undefined) { this.way = pts.slice(0, -1); [this.tx, this.ty] = pts[pts.length - 1]; } else { this.way = pts.slice(); this.tx = tx; this.ty = ty; } }
+  goTimed(pts, dur) { let L = 0, px = this.x, py = this.y; for (const [x, y] of pts) { L += Math.hypot(x - px, y - py); px = x; py = y; } this.speed = Math.max(1, L / Math.max(dur, 1e-3)); this.go(pts); }
+  target(x, y) { this.tx = x; this.ty = y; }
+  step(dt) {
+    let d = this.speed * dt;
+    while (d > 0) {
+      const [gx, gy] = this.way.length ? this.way[0] : [this.tx, this.ty]; const dx = gx - this.x, dy = gy - this.y, dist = Math.hypot(dx, dy);
+      if (dist <= d) { this.x = gx; this.y = gy; d -= dist; if (this.way.length) { this.way.shift(); if (!this.way.length && this.onWay) { const f = this.onWay; this.onWay = null; f(); } } else break; }
+      else { this.x += dx / dist * d; this.y += dy / dist * d; d = 0; }
+    }
+  }
+  get arrived() { return !this.way.length && Math.abs(this.x - this.tx) < 0.5 && Math.abs(this.y - this.ty) < 0.5; }
+}
+function drawOrder(x, y, label, a) {
+  box(x - 28, y - 28, 56, 56, 10, {fill: K.item, stroke: K.itemS, lw: 2, a});
+  text(String(label), x, y + 8, label.length > 2 ? 19 : 21, K.ink, 600, 'center', a);
+}
+
+// ================= CONWIP =================
+const CW = {ST_X: [760, 1110, 1460], SY: 290, SH: 170, SW: 230, SHIP: [1758, 402], RET_Y: 252};
+CW.PROC_Y = CW.SY + 112;
+function cwSlots(n) {
+  const cols = n <= 6 ? 2 : 3, rows = Math.ceil(n / cols), xs = cols === 2 ? [390, 470] : [366, 430, 494];
+  const sp = Math.min(92, 272 / rows), out = [];
+  for (let i = 0; i < n; i++) out.push([xs[i % cols], 368 + sp / 2 + Math.floor(i / cols) * sp]);
+  return {pts: out, w: cols === 2 ? 60 : 50, h: Math.min(84, sp - 8)};
+}
+function cwQ(i, k) { k = Math.min(k, 15); return [CW.ST_X[i] - 96 + (k % 4) * 64, 556 + Math.floor(k / 4) * 64]; }
+function cwPool(k) { return [170, 392 + Math.min(k, 6) * 62]; }
+class ConwipSim {
+  constructor(p) {
+    this.p = p; this.mode = p.mode; this.t = 0; this.nid = 1; this.pool = []; this.live = []; this.shipped = 0; this.flows = [];
+    this.T = [1, p.tEns, 1]; this.st = [0, 1, 2].map(() => ({q: [], cur: null, rem: 0}));
+    this.slots = cwSlots(p.cards); this.cards = [];
+    if (this.mode === 1) for (let i = 0; i < p.cards; i++) { const [x, y] = this.slots.pts[i]; const c = new Mover(x, y, 3000); c.id = i + 1; c.slot = i; c.state = 'free'; this.cards.push(c); }
+    this.nextRel = 0.2; this.ready = 0; this.wait = false; this.hist = [];
+    for (let k = 0; k < 10; k++) this.addPool();
+  }
+  addPool() { const [x, y] = cwPool(this.pool.length); const o = new Mover(x, y, 900); o.id = this.nid++; o.card = null; this.pool.push(o); }
+  release(o, card) {
+    this.pool.splice(this.pool.indexOf(o), 1); this.addPool(); o.trel = this.t; this.live.push(o); this.st[0].q.push(o);
+    const [qx, qy] = cwQ(0, this.st[0].q.length - 1);
+    if (card) { card.state = 'reserved'; const [sx, sy] = this.slots.pts[card.slot]; o.go([[sx, sy]], qx, qy); o.onWay = () => { card.state = 'attached'; card.order = o; o.card = card; o.tatt = this.t; }; }
+    else o.go([[590, 365]], qx, qy);
+  }
+  step() {
+    this.t += DT;
+    if (this.t >= this.nextRel) { this.ready++; this.nextRel += 1 / this.p.rate; }
+    if (this.mode === 0) { if (this.ready) { this.release(this.pool[0]); this.ready--; } }
+    else { const free = this.cards.find(c => c.state === 'free' && c.arrived); this.wait = !free && this.ready > 0; if (free && this.ready) { this.release(this.pool[0], free); this.ready--; } }
+    this.st.forEach((st, i) => {
+      st.q.forEach((o, k) => o.target(...cwQ(i, k)));
+      if (!st.cur && st.q.length && st.q[0].arrived) { const o = st.q.shift(); st.cur = o; st.rem = this.T[i]; o.target(CW.ST_X[i], CW.PROC_Y); }
+      const o = st.cur;
+      if (o) { st.rem -= DT; if (st.rem <= 0) { st.cur = null; if (i < 2) { this.st[i + 1].q.push(o); o.target(...cwQ(i + 1, this.st[i + 1].q.length - 1)); } else { o.target(...CW.SHIP); o.shipping = true; } } }
+    });
+    for (const o of this.live.slice()) {
+      o.step(DT);
+      if (o.shipping && o.arrived && !o.gone) {
+        o.gone = true; o.tgone = this.t; this.shipped++; this.flows.push([this.t, this.t - o.trel]);
+        if (o.card) { const c = o.card; c.state = 'return'; c.order = null; o.card = null; c.x = o.x + 20; c.y = o.y - 30; const [sx, sy] = this.slots.pts[c.slot]; c.go([[CW.SHIP[0], CW.RET_Y], [sx, CW.RET_Y], [sx, sy]]); c.tret = this.t; }
+      }
+      if (o.gone && this.t - o.tgone > 0.6) this.live.splice(this.live.indexOf(o), 1);
+    }
+    this.pool.forEach((o, k) => { o.target(...cwPool(k)); o.step(DT); });
+    for (const c of this.cards) { if (c.state === 'attached') { c.x = c.order.x + 20; c.y = c.order.y - 30; } else { c.step(DT); if (c.state === 'return' && c.arrived) c.state = 'free'; } }
+    if (Math.abs(this.t - Math.round(this.t)) < DT / 2) this.hist.push([this.t, this.wip]);
+  }
+  get wip() { return this.live.filter(o => !o.gone).length; }
+  chartSeries() { return this.flows.map(([t, f], i) => [i + 1, f]); }
+  draw(t) {
+    const conw = this.mode === 1, p = this.p, S = this.slots;
+    cvHeader(T('CONWIP · trabajo en proceso constante','CONWIP · constant work in process'), conw ? T(`Con CONWIP: ${p.cards} tarjetas`,`With CONWIP: ${p.cards} cards`) : T('Sin control: empujar','No control: push'), conw);
+    const last = this.flows.length ? `${this.flows[this.flows.length - 1][1].toFixed(0)} ${T('días','days')}` : '—';
+    kpi(900, 112, 232, T('Día','Day'), this.t.toFixed(0)); kpi(1142, 112, 232, T('Órdenes en piso (WIP)','Orders on floor (WIP)'), String(this.wip), conw ? K.ink : (this.wip > p.cards ? K.red : K.ink));
+    kpi(1384, 112, 232, T('Embarcadas','Shipped'), String(this.shipped)); kpi(1626, 112, 232, T('Tiempo de flujo (última)','Flow time (last)'), last);
+    box(60, CW.SY, 220, 470, 14, {fill: K.light});
+    text(T('Pool de órdenes','Order pool'), 170, CW.SY + 34, 20, K.ink, 700, 'center'); text(T('esperan fuera del piso','wait off the floor'), 170, CW.SY + 58, 15, K.g2, 400, 'center');
+    box(320, CW.SY, 220, 360, 14, {fill: conw ? K.pink : '#F7F7F7', stroke: conw ? K.red : K.line, lw: 2});
+    text(T('Tablero','Board'), 430, CW.SY + 34, 20, conw ? K.ink : K.g2, 700, 'center'); text(conw ? T(`${p.cards} tarjetas`,`${p.cards} cards`) : T('sin tarjetas','no cards'), 430, CW.SY + 58, 15, K.g2, 400, 'center');
+    if (conw) S.pts.forEach(([x, y]) => box(x - S.w / 2, y - S.h / 2, S.w, S.h, 10, {stroke: K.line, lw: 2, dash: [6, 5]}));
+    else { text(T('Sin límite:','No limit:'), 430, 470, 20, K.g2, 700, 'center'); text(T('todo entra','all enters'), 430, 496, 20, K.g2, 700, 'center'); }
+    line([[545, 365], [640, 365]], K.g2, 3, {head: true});
+    for (let i = 0; i < 2; i++) line([[CW.ST_X[i] + CW.SW / 2 + 5, 365], [CW.ST_X[i + 1] - CW.SW / 2 - 8, 365]], K.g2, 3, {head: true});
+    line([[CW.ST_X[2] + CW.SW / 2 + 5, 365], [1652, 365]], K.g2, 3, {head: true});
+    if (conw) { line([[CW.SHIP[0], CW.SY - 2], [CW.SHIP[0], CW.RET_Y], [430, CW.RET_Y], [430, CW.SY - 6]], K.red, 3, {dash: [10, 8], head: true}); text(T('Al embarcar, la tarjeta regresa al tablero','When shipped, the card returns to the board'), 1100, CW.RET_Y - 12, 18, K.red, 700, 'center'); }
+    const names = [[T('Fabricación','Fabrication'), T('1 día por orden','1 day per order')], [T('Ensamble','Assembly'), T(`${p.tEns} días por orden`,`${p.tEns} days per order`)], [T('Prueba','Test'), T('1 día por orden','1 day per order')]];
+    this.st.forEach((st, i) => {
+      const cx = CW.ST_X[i]; box(cx - CW.SW / 2, CW.SY, CW.SW, CW.SH, 14, {fill: K.white, stroke: K.ink, lw: 2.5});
+      text(names[i][0], cx, CW.SY + 36, 24, K.ink, 700, 'center'); text(names[i][1], cx, CW.SY + 60, 16, i === 1 ? K.red : K.g2, i === 1 ? 600 : 400, 'center');
+      if (st.cur && st.cur.arrived) { const pr = 1 - Math.max(0, st.rem) / this.T[i]; box(cx - CW.SW / 2 + 14, CW.SY + CW.SH - 14, CW.SW - 28, 6, 3, {fill: '#E0E0E0'}); box(cx - CW.SW / 2 + 14, CW.SY + CW.SH - 14, (CW.SW - 28) * pr, 6, 3, {fill: K.ink}); }
+      const n = st.q.length; text(T(`Fila: ${n}`,`Queue: ${n}`), cx, 494, 16, n >= 4 ? K.red : K.g2, 600, 'center'); if (n > 16) text(T(`+${n - 16} más`,`+${n - 16} more`), cx, 800, 16, K.red, 700, 'center');
+    });
+    box(1660, CW.SY, 196, CW.SH, 14, {fill: K.green}); text(T('Embarque','Shipping'), 1758, CW.SY + 36, 24, K.white, 700, 'center'); text(T(`${this.shipped} embarcadas`,`${this.shipped} shipped`), 1758, CW.SY + 60, 16, K.white, 400, 'center');
+    if (!conw && this.st[1].q.length >= 4) ring(CW.ST_X[1] - 140, CW.SY, 280, 490, t);
+    if (conw && this.wait) ring(320, CW.SY, 220, 360, t);
+    this.pool.forEach((o, k) => { if (k < 6) drawOrder(o.x, o.y, String(o.id)); });
+    text(T(`+${this.pool.length - 6} en espera`,`+${this.pool.length - 6} waiting`), 170, 744, 15, K.g2, 600, 'center');
+    for (const c of this.cards) if (c.state !== 'attached') {
+      box(c.x - S.w / 2, c.y - S.h / 2, S.w, S.h, 10, {fill: K.red}); text(`T${c.id}`, c.x, c.y + 8, S.w > 55 ? 24 : 20, K.white, 800, 'center');
+      if (c.state === 'return') glow(c.x, c.y, 50, t); if (c.state === 'reserved') glow(c.x, c.y, 50, t);
+    }
+    for (const o of this.live) {
+      const a = o.gone ? Math.max(0, 1 - (this.t - o.tgone) / 0.6) : 1; drawOrder(o.x, o.y, String(o.id), a);
+      if (o.card) { box(o.card.x - 15, o.card.y - 20, 30, 40, 6, {fill: K.red, stroke: K.white, lw: 2, a}); text(`T${o.card.id}`, o.card.x, o.card.y + 6, 14, K.white, 800, 'center', a); }
+    }
+    if (conw && this.wait) { box(70, CW.SY + 468, 520, 44, 10, {fill: K.red}); text(T('Sin tarjeta libre: la orden espera','No free card: the order waits'), 330, CW.SY + 498, 20, K.white, 700, 'center'); }
+    // band
+    let msg;
+    if (!conw) msg = this.st[1].q.length >= 4 ? [2, T('La **fila frente a Ensamble crece**: el WIP sube y cada orden tarda más, pero **la salida no aumenta**.','The **queue in front of Assembly grows**: WIP rises and each order takes longer, but **output does not increase**.')] : [1, T('Sin control: se libera una orden en cuanto está lista, **sin mirar lo que ya hay en piso**.','No control: each order is released as soon as it is ready, **regardless of what is already on the floor**.')];
+    else if (this.wait) msg = [2, T(`No hay tarjeta libre: la siguiente orden **espera en el pool**, fuera del piso. WIP máximo: **${p.cards}**.`,`No free card: the next order **waits in the pool**, off the floor. Maximum WIP: **${p.cards}**.`)];
+    else if (this.cards.some(c => c.state === 'return')) msg = [3, T('Al embarcar, **la tarjeta regresa** al tablero y autoriza a la siguiente orden.','When shipped, **the card returns** to the board and authorizes the next order.')];
+    else msg = [1, T(`Para entrar al piso, cada orden **toma una tarjeta** del tablero (límite: **${p.cards}** órdenes en piso).`,`To enter the floor, each order **takes a card** from the board (limit: **${p.cards}** orders on the floor).`)];
+    cvBand(...msg); cvFooter();
+  }
+}
+
+// ================= POLCA =================
+const PO = {BW: 260, BH: 210, F: [470, 214], B: [470, 560], E: [930, 380], P: [1330, 380], S: [1660, 380]};
+const bcx = b => b[0] + PO.BW / 2;
+PO.FP = [bcx(PO.F), PO.F[1] + 168]; PO.BP = [bcx(PO.B), PO.B[1] + 104]; PO.EP = [bcx(PO.E), PO.E[1] + 168]; PO.PP = [bcx(PO.P), PO.P[1] + 120]; PO.SH = [PO.S[0] + 98, PO.S[1] + 120];
+const CARDC = {'F/E': K.red, 'B/E': K.ink, 'E/P': K.orange};
+function poSlots(kind, n) {
+  let cx, y; if (kind === 'F/E') { cx = bcx(PO.F); y = PO.F[1] + 36; } else if (kind === 'B/E') { cx = bcx(PO.B); y = PO.B[1] + 172; } else { cx = bcx(PO.E); y = PO.E[1] + 36; }
+  const out = []; for (let i = 0; i < n; i++) out.push([cx - (n - 1) * 22 + i * 44, y]); return out;
+}
+function poReturn(kind, [sx, sy]) {
+  if (kind === 'F/E') return [[PO.E[0] - 10, PO.E[1] + 60], [PO.E[0] - 10, 196], [sx, 196], [sx, sy]];
+  if (kind === 'B/E') return [[PO.E[0] - 10, PO.E[1] + 170], [PO.E[0] - 10, 792], [sx, 792], [sx, sy]];
+  return [[PO.P[0] + 90, PO.P[1] - 1], [PO.P[0] + 90, 340], [sx, 340], [sx, sy]];
+}
+const poEq = k => { k = Math.min(k, 9); return [784 + (k % 2) * 64, 418 + Math.floor(k / 2) * 64]; };
+const poPq = k => [1260, 430 + Math.min(k, 5) * 64];
+const poPlan = k => [100, 318 + k * 62];
+const ROUTE = 'FBFFBFBFFBFFBFBF';
+class PolcaSim {
+  constructor(p) {
+    this.p = p; this.mode = p.mode; this.t = 0; this.k = 0; this.nF = 1; this.nB = 1; this.plan = []; this.live = []; this.shipped = 0; this.eq = []; this.pq = [];
+    this.cur = {F: null, B: null, E: null, P: null}; this.rem = {F: 0, B: 0, E: 0, P: 0}; this.cards = []; this.block = {F: false, B: false}; this.hist = [];
+    this.slow = false; this.racks = {'F/E': poSlots('F/E', p.fe), 'B/E': poSlots('B/E', p.be), 'E/P': poSlots('E/P', p.ep)};
+    if (this.mode === 1) for (const [kind, n] of [['F/E', p.fe], ['B/E', p.be], ['E/P', p.ep]]) for (let i = 0; i < n; i++) { const [x, y] = this.racks[kind][i]; const c = new Mover(x, y, 1300); c.kind = kind; c.slot = [x, y]; c.state = 'free'; this.cards.push(c); }
+    for (let i = 0; i < 8; i++) this.addPlan();
+  }
+  addPlan() { const r = ROUTE[this.k % 16]; const id = r + (r === 'F' ? this.nF++ : this.nB++); const [x, y] = poPlan(this.plan.length); const o = new Mover(x, y, 900); o.route = r; o.id = id; o.auth = Math.round(this.k * 1.15); o.cards = []; o.pending = null; o.tatt = -9; this.k++; this.plan.push(o); }
+  free(kind) { return this.cards.find(c => c.kind === kind && c.state === 'free' && c.arrived); }
+  attach(o, c) { c.state = 'attached'; c.order = o; o.cards.push(c); }
+  step() {
+    this.t += DT; const TF = 2, TB = 3, TE = this.slow ? this.p.tSlow : 1, TP = 1;
+    for (const [cell, proc] of [['F', PO.FP], ['B', PO.BP]]) {
+      this.block[cell] = false; if (this.cur[cell]) continue;
+      const cand = this.plan.find(o => o.route === cell && o.auth <= this.t); if (!cand) continue;
+      let card = null; if (this.mode === 1) { card = this.free(cell + '/E'); if (!card) { this.block[cell] = true; continue; } }
+      this.plan.splice(this.plan.indexOf(cand), 1); this.addPlan(); cand.trel = this.t; this.live.push(cand);
+      if (card) { card.state = 'reserved'; cand.pending = card; }
+      cand.go([[380, cand.y]], ...proc); this.cur[cell] = cand; this.rem[cell] = cell === 'F' ? TF : TB;
+    }
+    for (const cell of ['F', 'B']) { const o = this.cur[cell]; if (o && o.arrived) { this.rem[cell] -= DT; if (this.rem[cell] <= 0) { this.cur[cell] = null; this.eq.push(o); } } }
+    this.eq.forEach((o, k) => o.target(...poEq(k)));
+    if (!this.cur.E && this.eq.length && this.eq[0].arrived) {
+      let card = null, ok = true; if (this.mode === 1) { card = this.free('E/P'); ok = !!card; }
+      if (ok) { const o = this.eq.shift(); this.cur.E = o; this.rem.E = TE; this.remE0 = TE; o.target(...PO.EP); if (card) { card.state = 'reserved'; o.pending = card; } }
+    }
+    let o = this.cur.E;
+    if (o && o.arrived) { this.rem.E -= DT; if (this.rem.E <= 0) { this.cur.E = null; for (const c of o.cards.filter(c => c.kind !== 'E/P')) { o.cards.splice(o.cards.indexOf(c), 1); c.state = 'return'; c.order = null; c.go(poReturn(c.kind, c.slot)); } this.pq.push(o); } }
+    this.pq.forEach((o2, k) => o2.target(...poPq(k)));
+    if (!this.cur.P && this.pq.length && this.pq[0].arrived) { const o2 = this.pq.shift(); this.cur.P = o2; this.rem.P = TP; o2.target(...PO.PP); }
+    o = this.cur.P;
+    if (o && o.arrived) { this.rem.P -= DT; if (this.rem.P <= 0) { this.cur.P = null; for (const c of o.cards.slice()) { o.cards.splice(o.cards.indexOf(c), 1); c.state = 'return'; c.order = null; c.go(poReturn(c.kind, c.slot)); } o.target(...PO.SH); o.shipping = true; } }
+    for (const o2 of this.live.slice()) {
+      o2.step(DT);
+      if (o2.pending && o2.arrived) { this.attach(o2, o2.pending); o2.pending = null; o2.tatt = this.t; }
+      if (o2.shipping && o2.arrived && !o2.gone) { o2.gone = true; o2.tgone = this.t; this.shipped++; }
+      if (o2.gone && this.t - o2.tgone > 0.6) this.live.splice(this.live.indexOf(o2), 1);
+    }
+    this.plan.forEach((o2, k) => { o2.speed = 1600; o2.target(...poPlan(k)); o2.step(DT); });
+    for (const c of this.cards) { if (c.state === 'attached') { const i = c.order.cards.indexOf(c); c.x = c.order.x + (i === 0 ? 20 : -20); c.y = c.order.y - 24; } else { c.step(DT); if (c.state === 'return' && c.arrived) c.state = 'free'; } }
+    this.maxQ = Math.max(this.maxQ || 0, this.eq.length);
+    if (Math.abs(this.t * 2 - Math.round(this.t * 2)) < DT) this.hist.push([this.t, this.eq.length, this.slow]);
+  }
+  chartSeries() { return this.hist.map(([t, q]) => [t, q]); }
+  draw(t) {
+    const pol = this.mode === 1, p = this.p, BW = PO.BW, BH = PO.BH;
+    cvHeader(T('POLCA · lazos de tarjetas entre pares de células','POLCA · card loops between pairs of cells'), pol ? T(`Con POLCA: F/E ${p.fe} · B/E ${p.be} · E/P ${p.ep}`,`With POLCA: F/E ${p.fe} · B/E ${p.be} · E/P ${p.ep}`) : T('Sin control: empujar','No control: push'), pol);
+    const n = this.eq.length;
+    kpi(900, 112, 232, T('Día','Day'), this.t.toFixed(0)); kpi(1142, 112, 232, T('Fila frente a Ensamble','Queue before Assembly'), String(n), n > 5 ? K.red : K.ink);
+    kpi(1384, 112, 232, T('Embarcadas','Shipped'), String(this.shipped)); kpi(1626, 112, 232, T('Ensamble','Assembly'), this.slow ? T('Lenta','Slow') : T('Normal','Normal'), this.slow ? K.red : K.green);
+    box(60, 220, 290, 560, 14, {fill: K.light});
+    text(T('Planeación (HL/MRP)','Planning (HL/MRP)'), 205, 254, 20, K.ink, 700, 'center'); text(T('fecha de autorización por orden','authorization date per order'), 205, 278, 15, K.g2, 400, 'center');
+    this.plan.forEach((o, k) => { const [, y] = poPlan(k); const ok = o.auth <= this.t; box(146, y - 18, 186, 36, 18, ok ? {fill: K.green} : {fill: K.white, stroke: K.line, lw: 1.5}); text(ok ? T('Autorizada','Authorized') : T(`Desde el día ${o.auth}`,`From day ${o.auth}`), 239, y + 6, 15, ok ? K.white : K.g1, ok ? 700 : 600, 'center'); });
+    if (pol) for (const [kind, lab, lx, ly] of [['F/E', T('Lazo F/E','F/E loop'), 790, 188], ['B/E', T('Lazo B/E','B/E loop'), 790, 780], ['E/P', T('Lazo E/P','E/P loop'), 1240, 326]]) {
+      const sl = this.racks[kind]; const s = sl[Math.floor(sl.length / 2)]; const pts = poReturn(kind, s);
+      line(pts.slice(0, -1).concat([[s[0], kind === 'B/E' ? s[1] + 30 : s[1] - 30]]), CARDC[kind], 3, {dash: [10, 8], head: true}); text(lab, lx, ly, 17, CARDC[kind], 700, 'center');
+    }
+    const fy = PO.F[1] + BH / 2, by = PO.B[1] + BH / 2, ey = PO.E[1] + BH / 2;
+    line([[354, fy], [PO.F[0] - 6, fy]], K.g2, 3, {head: true}); line([[354, by], [PO.B[0] - 6, by]], K.g2, 3, {head: true});
+    box(748, 382, 136, 334, 12, {fill: K.light, stroke: K.line, lw: 2});
+    line([[PO.F[0] + BW + 4, fy], [816, fy], [816, 376]], K.g2, 3, {head: true});
+    line([[PO.B[0] + BW + 4, PO.B[1] + 180], [816, PO.B[1] + 180], [816, 722]], K.g2, 3, {head: true});
+    line([[888, ey], [PO.E[0] - 6, ey]], K.g2, 3, {head: true}); line([[PO.E[0] + BW + 4, ey], [PO.P[0] - 6, ey]], K.g2, 3, {head: true}); line([[PO.P[0] + BW + 4, ey], [PO.S[0] - 6, ey]], K.g2, 3, {head: true});
+    const cell = (b, name, sub, subc, top, bottom, slow) => {
+      const [x, y] = b; box(x, y, BW, BH, 14, {fill: K.white, stroke: slow ? K.red : K.ink, lw: slow ? 4 : 2.5});
+      const ty = top ? y + 100 : y + 34; text(name, x + BW / 2, ty, 24, K.ink, 700, 'center'); text(sub, x + BW / 2, ty + 22, 16, subc || K.g2, subc ? 600 : 400, 'center');
+      for (const kind of [top, bottom]) if (kind) for (const [sx, sy] of this.racks[kind]) box(sx - 18, sy - 23, 36, 46, 6, {stroke: K.line, lw: 2, dash: [5, 4]});
+    };
+    cell(PO.F, T('Fabricación (F)','Fabrication (F)'), T('Gabinete · 2 días','Enclosure · 2 days'), null, pol ? 'F/E' : null);
+    cell(PO.B, T('Barras (B)','Busbars (B)'), T('Barras de cobre · 3 días','Copper busbars · 3 days'), null, null, pol ? 'B/E' : null);
+    cell(PO.E, T('Ensamble (E)','Assembly (E)'), this.slow ? T(`LENTA: ${p.tSlow} días por orden`,`SLOW: ${p.tSlow} days per order`) : T('1 día por orden','1 day per order'), this.slow ? K.red : null, pol ? 'E/P' : null, null, this.slow);
+    cell(PO.P, T('Prueba (P)','Test (P)'), T('1 día por orden','1 day per order'));
+    box(PO.S[0], PO.S[1], 196, BH, 14, {fill: K.green}); text(T('Embarque','Shipping'), PO.S[0] + 98, PO.S[1] + 34, 24, K.white, 700, 'center'); text(T(`${this.shipped} embarcadas`,`${this.shipped} shipped`), PO.S[0] + 98, PO.S[1] + 58, 16, K.white, 400, 'center');
+    text(T(`Fila: ${n}`,`Queue: ${n}`) + (n > 10 ? ` (+${n - 10})` : ''), 872, 370, 17, n >= 5 ? K.red : K.g2, 700, 'center');
+    for (const [c, b, T] of [['F', PO.F, 2], ['B', PO.B, 3], ['E', PO.E, this.remE0 || 1], ['P', PO.P, 1]]) {
+      const o = this.cur[c]; if (o && o.arrived) { const pr = 1 - Math.max(0, this.rem[c]) / T; const yy = c !== 'B' ? b[1] + BH - 10 : b[1] + 140; box(b[0] + 16, yy, BW - 32, 6, 3, {fill: '#E0E0E0'}); box(b[0] + 16, yy, (BW - 32) * pr, 6, 3, {fill: K.ink}); }
+    }
+    if (n >= 5) ring(748, 382, 136, 334, t);
+    if (pol) for (const [c, b] of [['F', PO.F], ['B', PO.B]]) if (this.block[c]) ring(b[0], b[1], BW, BH, t);
+    this.plan.forEach(o => drawOrder(o.x, o.y, o.id));
+    const drawCard = (x, y, kind, small, a) => { const [w, h] = small ? [28, 34] : [36, 46]; box(x - w / 2, y - h / 2, w, h, 6, {fill: CARDC[kind], stroke: small ? K.white : null, lw: 2, a}); text(kind, x, y + 5, small ? 11 : 12, K.white, 800, 'center', a); };
+    for (const c of this.cards) if (c.state !== 'attached') { drawCard(c.x, c.y, c.kind, false); if (c.state === 'return') glow(c.x, c.y, 38, t, CARDC[c.kind]); }
+    for (const o of this.live) { const a = o.gone ? Math.max(0, 1 - (this.t - o.tgone) / 0.6) : 1; drawOrder(o.x, o.y, o.id, a); for (const c of o.cards) drawCard(c.x, c.y, c.kind, true, a); }
+    if (pol) for (const [c, b] of [['F', PO.F], ['B', PO.B]]) if (this.block[c]) { const yb = c === 'F' ? b[1] + BH + 8 : b[1] - 50; box(b[0] - 10, yb, BW + 20, 40, 10, {fill: K.red}); text(T(`Sin tarjeta ${c}/E: no inicia`,`No ${c}/E card: cannot start`), b[0] + BW / 2, yb + 27, 18, K.white, 700, 'center'); }
+    let msg;
+    if (!pol) msg = this.slow ? [2, T('**Ensamble lenta** y F y B **siguen produciendo** según su fecha: la fila frente a Ensamble crece sin control.','**Assembly is slow** and F and B **keep producing** by date: the queue before Assembly grows out of control.')] : [1, T('Sin control: F y B inician cada orden **en cuanto llega su fecha**, sin mirar si Ensamble puede recibirla. Pruebe **Ensamble lenta**.','No control: F and B start each order **as soon as its date arrives**, regardless of whether Assembly can take it. Try **slow Assembly**.')];
+    else if (this.block.F || this.block.B) msg = [3, T(`La célula **no inicia**: falta tarjeta del lazo hacia Ensamble. Así POLCA **frena el envío** cuando el destino no puede recibir.`,`The cell **does not start**: no card in the loop to Assembly. This is how POLCA **stops sending work** when the destination cannot take it.`)];
+    else if (this.cards.some(c => c.state === 'return')) msg = [2, T('La tarjeta regresa cuando **la célula destino termina** la orden.','The card returns when **the downstream cell finishes** the order.')];
+    else msg = [1, T('Doble autorización: una orden inicia solo si **llegó su fecha** y hay **tarjeta libre del lazo** hacia la célula siguiente.','Dual authorization: an order starts only if **its date has arrived** and there is a **free loop card** to the next cell.')];
+    cvBand(...msg); cvFooter();
+  }
+}
+
+// ================= HEIJUNKA + KANBAN =================
+const HK = {BOX: [60, 206, 770, 300], CELL: [880, 330, 260, 200], CS: [1010, 470], SUP: [1210, 310, 330, 250], ENS: [1620, 330, 236, 200], ES: [1780, 478], WH: [1672, 478]};
+const ROWS = {A: 312, B: 380, C: 448}, LANE = {A: 390, B: 454, C: 518}, ICOL = {A: K.red, B: K.ink, C: K.cGray};
+const DEM = 'ABACAB', PROG = {0: 'AAAAAABBBBCC', 1: 'ABACABABACAB'};
+const colx = j => 196 + j * 52, laneSlot = (L, k) => [1495 - k * 52, LANE[L]];
+const hour = i => { const m = 7 * 60 + i * 30; return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`; };
+class HeijunkaSim {
+  constructor(p) {
+    this.p = p; this.mode = p.mode; this.P = 2.4; this.t = 0; this.lanes = {A: [], B: [], C: []}; this.box = {}; this.fly = []; this.items = []; this.cellItem = null; this.cellT0 = 0;
+    this.short = 0; this.maxinv = 0; this.flash = null; this.done = new Set(); this.res = {}; this.hist = [];
+    this.w = new Mover(...HK.WH); this.w.state = 'home'; this.carry = null; const kan = this.mode === 1;
+    for (const L of 'ABC') for (let k = 0; k < p.inv; k++) { const it = new Mover(...laneSlot(L, k)); it.letter = L; if (kan) { it.card = new Mover(0, 0); it.card.letter = L; } this.lanes[L].push(it); this.items.push(it); }
+    if (kan) for (let j = 0; j < 6; j++) { const c = new Mover(colx(j), ROWS[PROG[1][j]]); c.letter = PROG[1][j]; c.state = 'box'; this.box[j] = c; }
+    this.maxinv = this.inv;
+  }
+  get inv() { return this.lanes.A.length + this.lanes.B.length + this.lanes.C.length; }
+  ev(i, name, when) { const key = i + ':' + name; if (this.t >= when && !this.done.has(key)) { this.done.add(key); return true; } return false; }
+  step() {
+    this.t += DT; const P = this.P, kan = this.mode === 1, ci = Math.floor(this.t / P);
+    for (let i = Math.max(0, ci - 1); i <= ci; i++) {
+      const b = i * P, j = i % 12, L = PROG[this.mode][j], d = DEM[i % 6];
+      if (this.ev(i, 'go', b) && kan) { const c = this.box[j]; if (c) { delete this.box[j]; c.goTimed([[c.x, 524], [852, 524], [852, HK.CS[1] - 24], [HK.CS[0] + 20, HK.CS[1] - 24]], 0.2 * P); c.state = 'toCell'; this.fly.push(c); this.pend = c; } else this.pend = null; }
+      if (this.ev(i, 'make', b + 0.2 * P)) {
+        if (!kan || this.pend) { const it = new Mover(...HK.CS); it.letter = kan ? this.pend.letter : L; this.items.push(it); this.cellItem = it; this.cellT0 = this.t; if (kan) { this.fly.splice(this.fly.indexOf(this.pend), 1); it.card = this.pend; this.pend = null; } }
+      }
+      if (this.ev(i, 'move', b + 0.7 * P) && this.cellItem) { const it = this.cellItem; this.cellItem = null; const LL = it.letter; const k = this.lanes[LL].length; this.lanes[LL].push(it); it.incoming = true; it.goTimed([[1180, HK.CS[1]], laneSlot(LL, k)], 0.2 * P); }
+      if (this.ev(i, 'arr', b + 0.9 * P)) for (const LL of 'ABC') this.lanes[LL].forEach(it => it.incoming = false);
+      if (this.ev(i, 'wgo', b + 0.25 * P)) { this.w.state = 'out'; this.w.goTimed([[1590, HK.WH[1]], [1590, LANE[d] - 36], [1530, LANE[d] - 36]], 0.17 * P); }
+      if (this.ev(i, 'take', b + 0.42 * P)) {
+        const av = this.lanes[d].filter(x => !x.incoming);
+        if (av.length) {
+          const it = av[0]; this.lanes[d].splice(this.lanes[d].indexOf(it), 1); this.carry = it; this.res[i] = 'ok';
+          if (kan && it.card) { const pc = it.card; it.card = null; const jj = (i + 6) % 12; pc.x = it.x + 20; pc.y = it.y - 24; pc.goTimed([[pc.x, 600], [colx(jj), 600], [colx(jj), ROWS[d]]], 0.3 * P); pc.state = 'return'; pc.col = jj; this.fly.push(pc); }
+          it.goTimed([[1590, LANE[d]], [1590, HK.ES[1]], HK.ES], 0.18 * P); this.w.state = 'carry';
+        } else { this.short++; this.flash = [d, this.t]; this.res[i] = 'falta'; this.w.goTimed([HK.WH], 0.15 * P); this.w.state = 'back'; }
+      }
+      if (this.ev(i, 'use', b + 0.64 * P) && this.carry) { this.carry.dying = this.t; this.w.state = 'back'; this.w.x = HK.ES[0] - 40; this.w.y = HK.ES[1] - 40; this.w.goTimed([HK.WH], 0.1 * P); this.carry = null; }
+    }
+    if (this.done.size > 200) { const keep = new Set(); for (const k of this.done) if (+k.split(':')[0] >= ci - 2) keep.add(k); this.done = keep; }
+    for (const c of this.fly.slice()) { c.step(DT); if (c.state === 'return' && c.arrived) { if (!this.box[c.col]) { this.box[c.col] = c; c.state = 'box'; } this.fly.splice(this.fly.indexOf(c), 1); } }
+    for (const L of 'ABC') this.lanes[L].forEach((it, k) => { if (!it.incoming || it.arrived) it.target(...laneSlot(L, k)); });
+    for (const it of this.items.slice()) { it.step(DT); if (it.card) { it.card.x = it.x + 20; it.card.y = it.y - 24; } if (it.dying != null && this.t - it.dying > 0.3) this.items.splice(this.items.indexOf(it), 1); }
+    if (this.w.state === 'carry' && this.carry) { this.w.x = this.carry.x - 40; this.w.y = this.carry.y - 40; } else this.w.step(DT);
+    this.maxinv = Math.max(this.maxinv, this.inv);
+    if (Math.abs(this.t / P * 2 - Math.round(this.t / P * 2)) < DT / P) this.hist.push([this.t / P, this.inv]);
+  }
+  chartSeries() { return this.hist.map(([x, v]) => [x, v]); }
+  draw(t) {
+    const kan = this.mode === 1, P = this.P, [x, y, w, h] = HK.BOX, st = this.t, cur = Math.floor(st / P), cj = cur % 12, cyc = Math.floor(cur / 12);
+    cvHeader(T('Heijunka + kanban · nivelar y jalar','Heijunka + kanban · level and pull'), kan ? 'Heijunka + kanban' : T('Por lotes','Batches'), kan);
+    kpi(900, 112, 232, T('Hora','Time'), hour(cur)); kpi(1142, 112, 232, T('Piezas en supermercado','Parts in supermarket'), String(this.inv), this.inv > 4 ? K.red : K.ink);
+    kpi(1384, 112, 232, T('Faltantes en Ensamble','Stockouts at Assembly'), String(this.short), this.short ? K.red : K.green); kpi(1626, 112, 232, T('Inventario máximo','Maximum inventory'), String(this.maxinv));
+    box(x, y, w, h, 14, kan ? {fill: K.pink, stroke: K.red, lw: 2} : {fill: K.light});
+    text(kan ? T('Caja heijunka','Heijunka box') : T('Programa por lotes','Batch schedule'), x + 20, y + 34, 22, K.ink, 700);
+    text(kan ? T('un kanban por pitch de 30 min','one kanban per 30-min pitch') : T('primero todas las A, luego B, luego C','first all A, then B, then C'), kan ? x + 220 : x + 245, y + 34, 16, K.g2);
+    for (const L in ROWS) { box(x + 18, ROWS[L] - 24, 48, 48, 8, {fill: ICOL[L]}); text(L, x + 42, ROWS[L] + 9, 24, K.white, 800, 'center'); }
+    for (let j = 0; j < 12; j++) {
+      text(hour(cyc * 12 + j).replace(/^(\d+):/, (m, hh) => `${hh}:`), colx(j), y + 64, 13, K.g2, 600, 'center');
+      for (const L in ROWS) box(colx(j) - 23, ROWS[L] - 29, 46, 58, 6, {stroke: '#D1D1D1', lw: 1.5});
+      if (!kan && j >= cj) { const L = PROG[0][j]; box(colx(j) - 20, ROWS[L] - 26, 40, 52, 6, {fill: '#BFBFBF'}); text(L, colx(j), ROWS[L] + 8, 20, K.white, 800, 'center'); }
+    }
+    box(colx(cj) - 27, y + 46, 54, 236, 8, {stroke: K.red, lw: 4}); text(T('ahora','now'), colx(cj), y + 298, 14, K.red, 700, 'center');
+    const kanban = (cx, cy, L, big, a) => { if (big) { box(cx - 20, cy - 26, 40, 52, 6, {fill: K.white, stroke: K.red, lw: 3, a}); text(L, cx, cy + 2, 20, K.red, 800, 'center', a); text('kanban', cx, cy + 18, 9, K.red, 700, 'center', a); } else { box(cx - 13, cy - 17, 26, 34, 5, {fill: K.white, stroke: K.red, lw: 2.5, a}); text(L, cx, cy + 6, 15, K.red, 800, 'center', a); } };
+    for (const j in this.box) { const c = this.box[j]; kanban(c.x, c.y, c.letter, true); }
+    const [cx, cy, cw, ch] = HK.CELL; box(cx, cy, cw, ch, 14, {fill: K.white, stroke: K.ink, lw: 2.5});
+    text(T('Célula marcapasos','Pacemaker cell'), cx + cw / 2, cy + 36, 23, K.ink, 700, 'center'); text(T('1 pieza por pitch','1 part per pitch'), cx + cw / 2, cy + 60, 15, K.g2, 400, 'center');
+    if (this.cellItem) { const pr = Math.min(1, (this.t - this.cellT0) / (0.5 * P)); box(cx + 20, cy + ch - 18, cw - 40, 6, 3, {fill: '#E0E0E0'}); box(cx + 20, cy + ch - 18, (cw - 40) * pr, 6, 3, {fill: K.ink}); }
+    const [sx, sy, sw, sh] = HK.SUP; box(sx, sy, sw, sh, 14, {fill: K.light, stroke: K.ink, lw: 2}); text(T('Supermercado','Supermarket'), sx + 20, sy + 34, 22, K.ink, 700);
+    for (const L in LANE) { const n = this.lanes[L].length; text(`${L}: ${n}`, sx + 20, LANE[L] + 7, 18, n >= 3 ? K.red : K.g1, 700); line([[sx + 80, LANE[L] + 30], [sx + sw - 16, LANE[L] + 30]], K.line, 2); }
+    const [ex, ey, ew, eh] = HK.ENS; box(ex, ey, ew, eh, 14, {fill: K.ink}); text(T('Ensamble ETO','ETO Assembly'), ex + ew / 2, ey + 36, 23, K.white, 700, 'center'); text(T('consume A, B, A, C, A, B…','uses A, B, A, C, A, B…'), ex + ew / 2, ey + 60, 14, '#D9D9D9', 400, 'center');
+    line([[cx + cw + 4, HK.CS[1]], [sx - 6, HK.CS[1]]], K.g2, 3, {head: true}); line([[sx + sw + 4, 440], [ex - 6, 440]], K.g2, 3, {head: true});
+    // demand strip
+    box(60, 630, 770, 150, 14, {fill: K.light}); text(T('Lo que consume Ensamble, pitch a pitch','What Assembly uses, pitch by pitch'), 80, 664, 18, K.ink, 700); text(T('✓ surtido   ✗ faltante','✓ supplied   ✗ stockout'), 812, 664, 15, K.g2, 600, 'right');
+    for (let j = 0; j < 12; j++) { const L = DEM[j % 6], r = this.res[cyc * 12 + j]; box(colx(j) - 20, 684, 40, 40, 6, {fill: ICOL[L], a: r === 'falta' ? 0.35 : 1}); text(L, colx(j), 712, 20, K.white, 800, 'center'); if (r === 'ok') text('✓', colx(j), 758, 22, K.green, 700, 'center'); if (r === 'falta') text('✗', colx(j), 758, 22, K.red, 700, 'center'); }
+    // legend
+    box(880, 640, 976, 140, 14, {fill: K.light});
+    if (kan) {
+      kanban(930, 686, 'A', true); text(T('Kanban de producción','Production kanban'), 970, 680, 20, K.red, 700); text(T('indica a la célula qué pieza hacer','tells the cell which part to make'), 970, 704, 17, K.g1);
+      box(1394, 664, 52, 44, 6, {fill: K.orange}); text(T('Retiro','Pull'), 1420, 691, 12, K.white, 800, 'center'); text(T('Kanban de retiro','Withdrawal kanban'), 1460, 680, 20, K.orange, 700); text(T('Ensamble toma la pieza del supermercado','Assembly takes the part from the supermarket'), 1460, 704, 17, K.g1);
+      text(T('Ciclo: caja → célula → supermercado → (Ensamble retira) → la tarjeta vuelve a la caja','Cycle: box → cell → supermarket → (Assembly withdraws) → the card returns to the box'), 904, 756, 17, K.ink, 600);
+    } else { text(T('Sin kanban','No kanban'), 904, 684, 22, K.ink, 700); text(T('La célula sigue el programa por lotes sin importar lo que Ensamble consume.','The cell follows the batch schedule regardless of what Assembly uses.'), 904, 716, 18, K.g1); text(T('Ensamble toma del supermercado; si no hay pieza, espera.','Assembly takes from the supermarket; if there is no part, it waits.'), 904, 746, 18, K.g1); }
+    for (const it of this.items) { const a = it.dying == null ? 1 : Math.max(0, 1 - (this.t - it.dying) / 0.3); box(it.x - 24, it.y - 24, 48, 48, 8, {fill: ICOL[it.letter], a}); text(it.letter, it.x, it.y + 9, 24, K.white, 800, 'center', a); if (it.card) kanban(it.card.x, it.card.y, it.card.letter, false, a); }
+    for (const c of this.fly) { kanban(c.x, c.y, c.letter, false); glow(c.x, c.y, 34, t); }
+    if (kan) { box(this.w.x - 26, this.w.y - 22, 52, 44, 6, {fill: K.orange}); text(T('Retiro','Pull'), this.w.x, this.w.y + 5, 12, K.white, 800, 'center'); }
+    const fl = this.flash && this.t - this.flash[1] < 1.2;
+    if (fl) { box(ex - 10, ey + eh + 8, ew + 20, 44, 10, {fill: K.red}); text(T(`¡Falta ${this.flash[0]}! Ensamble espera`,`Missing ${this.flash[0]}! Assembly waits`), ex + ew / 2, ey + eh + 38, 19, K.white, 700, 'center'); ring(sx, sy, sw, sh, t); }
+    let msg;
+    if (fl) msg = [2, T(`**¡Falta ${this.flash[0]}!** Ensamble pidió una pieza que no hay en el supermercado y **se detiene**.`,`**Missing ${this.flash[0]}!** Assembly asked for a part the supermarket does not have and **stops**.`)];
+    else if (!kan) msg = [1, T('Por lotes: la célula hace primero todas las A, luego B y C. Unas piezas **se acumulan** mientras otras **faltan**.','Batches: the cell makes all A first, then B and C. Some parts **pile up** while others **run out**.')];
+    else if (this.fly.some(c => c.state === 'return')) msg = [3, T('El kanban de la pieza retirada **regresa a la caja**: se repone solo lo que se consumió.','The kanban of the withdrawn part **returns to the box**: only what was used is replenished.')];
+    else msg = [1, T('En cada pitch sale **un kanban de producción** de la caja y la célula hace **solo esa pieza**: la mezcla queda nivelada.','Each pitch one **production kanban** leaves the box and the cell makes **only that part**: the mix is leveled.')];
+    cvBand(...msg); cvFooter();
+  }
+}
+
+
+
+// ======================= HEADLESS SIMULATION =======================
+const SIMS = {conwip: ConwipSim, polca: PolcaSim, heijunka: HeijunkaSim};
+const PITCH = 2.4;
+function runHeadless(tab, p, slow, stop) { const s = new SIMS[tab](p); if (tab === 'polca') s.slow = !!slow; while (s.t < stop - 1e-9) s.step(); return s; }
+const MEMO = {};
+function H(key, fn) { if (!(key in MEMO)) MEMO[key] = fn(); return MEMO[key]; }
+function avg5(s) { const f = s.flows.slice(-5).map(x => x[1]); return f.length ? f.reduce((a, b) => a + b, 0) / f.length : 0; }
+function thr(s, t0, t1) { return s.flows.filter(x => x[0] > t0 && x[0] <= t1).length / (t1 - t0); }
+const f1 = x => (Math.round(x * 10) / 10).toFixed(1), f2 = x => (Math.round(x * 100) / 100).toFixed(2);
+function cwRun(cards, tEns, stop) { return H(`cw${cards}_${tEns}_${stop}`, () => { const s = runHeadless('conwip', {mode: 1, cards, tEns, rate: 1}, false, stop); return {avg: avg5(s), thr: thr(s, stop / 2, stop), shipped: s.shipped}; }); }
+function poRun(mode, fe, be, stop) { return H(`po${mode}_${fe}_${be}_${stop}`, () => { const s = runHeadless('polca', {mode, fe, be, ep: 3, tSlow: 3}, true, stop); return {mq: s.maxQ || 0, shipped: s.shipped}; }); }
+function hkRun(mode, inv, pitches) { return H(`hk${mode}_${inv}_${pitches}`, () => { const s = runHeadless('heijunka', {mode, inv}, false, pitches * PITCH); return {short: s.short, maxinv: s.maxinv}; }); }
+function hkMinInv() { for (let i = 1; i <= 4; i++) if (hkRun(0, i, 24).short === 0) return i; return 4; }
+
+// ======================= CONTENT =======================
+const LV = [null, {es: 'Recordar', en: 'Remember'}, {es: 'Comprender', en: 'Understand'}, {es: 'Aplicar', en: 'Apply'}, {es: 'Analizar', en: 'Analyze'}, {es: 'Evaluar', en: 'Evaluate'}, {es: 'Crear', en: 'Create'}];
+const LVV = [null, {es: 'identificar', en: 'identify'}, {es: 'predecir y explicar', en: 'predict and explain'}, {es: 'configurar y medir', en: 'set up and measure'}, {es: 'relacionar y comparar', en: 'relate and compare'}, {es: 'decidir con criterio', en: 'decide with criteria'}, {es: 'diseñar y comprobar', en: 'design and verify'}];
+const ROUND = {conwip: {es: 'CONWIP', en: 'CONWIP'}, polca: {es: 'POLCA', en: 'POLCA'}, heijunka: {es: 'Heijunka + kanban', en: 'Heijunka + kanban'}, final: {es: 'Reto integrador', en: 'Integrative challenge'}};
+const ROUNDS = ['conwip', 'polca', 'heijunka', 'final'];
+const MIN_PER_ROUND = 13;
+const sc = (tab, mode, p, slow, stop) => ({tab, mode, p, slow: !!slow, stop});
+const MATCH_OPTS = [{es: 'CONWIP', en: 'CONWIP'}, {es: 'POLCA', en: 'POLCA'}, {es: 'Heijunka + kanban', en: 'Heijunka + kanban'}, {es: 'Programación por orden (control de carga)', en: 'Order-by-order scheduling (workload control)'}];
+
+const CH = [
+// ---------------- CONWIP ----------------
+{id: 'C1', round: 'conwip', lv: 1, pts: 2, type: 'mc',
+ title: {es: '¿Qué limita una tarjeta CONWIP?', en: 'What does a CONWIP card limit?'},
+ ctx: v => T('Línea de Switchboards con ruta Fabricación → Ensamble → Prueba. Cada orden que entra al piso lleva una tarjeta del tablero.', 'Switchboards line with route Fabrication → Assembly → Test. Every order that enters the floor carries a card from the board.'),
+ task: v => T('En CONWIP, ¿qué controla el número de tarjetas?', 'In CONWIP, what does the number of cards control?'),
+ opts: [{es: 'El total de órdenes en piso en toda la línea (WIP total)', en: 'Total orders on the floor across the whole line (total WIP)'}, {es: 'Las órdenes de cada estación por separado', en: 'The orders at each station separately'}, {es: 'El inventario de producto terminado', en: 'Finished goods inventory'}, {es: 'La velocidad de Ensamble', en: 'Assembly speed'}], correct: 0,
+ hint: v => T('Piensen dónde se pone la tarjeta y en qué momento regresa al tablero.', 'Think about where the card goes and when it returns to the board.'),
+ explain: v => T('La tarjeta entra con la orden y regresa al embarcarla. Sin tarjeta libre nadie entra, así que el WIP total nunca pasa del número de tarjetas. No limita cada estación por separado: eso lo haría un kanban por estación.', 'The card enters with the order and returns when it ships. With no free card nothing enters, so total WIP never exceeds the number of cards. It does not limit each station separately: a per-station kanban would.')},
+{id: 'C2', round: 'conwip', lv: 2, pts: 3, type: 'mc',
+ title: {es: 'Predicción: ¿qué pasa sin control?', en: 'Prediction: what happens without control?'},
+ ctx: v => T('Sin control entra 1 orden nueva por día. Ensamble tarda 2 días por orden.', 'Without control, 1 new order enters per day. Assembly takes 2 days per order.'),
+ task: v => T('Primero predigan; después carguen el escenario y verifiquen hasta el día 30. ¿Qué pasa con la fila de Ensamble?', 'Predict first; then load the scenario and check up to day 30. What happens to the Assembly queue?'),
+ scen: v => sc('conwip', 0, {cards: 6, tEns: 2, rate: 1}, false, 30),
+ opts: [{es: 'Crece sin parar', en: 'It keeps growing'}, {es: 'Se estabiliza en unas 3 órdenes', en: 'It levels off at about 3 orders'}, {es: 'Se vacía porque Fabricación es rápida', en: 'It empties because Fabrication is fast'}, {es: 'Sube y baja sin tendencia', en: 'It goes up and down with no trend'}], correct: 0,
+ hint: v => T('Comparen lo que entra por día con lo que Ensamble puede sacar por día.', 'Compare what enters per day with what Assembly can process per day.'),
+ explain: v => T(`Entra 1 orden por día y Ensamble saca 0.5 por día: la diferencia se acumula. Al día 30 hay ${H('cwpush', () => runHeadless('conwip', {mode: 0, cards: 6, tEns: 2, rate: 1}, false, 30).st[1].q.length)} órdenes en su fila. Más WIP no aumenta la salida: solo alarga la espera.`, `1 order enters per day and Assembly processes 0.5 per day: the difference piles up. By day 30 there are ${H('cwpush', () => runHeadless('conwip', {mode: 0, cards: 6, tEns: 2, rate: 1}, false, 30).st[1].q.length)} orders in its queue. More WIP does not raise output: it only lengthens the wait.`)},
+{id: 'C3', round: 'conwip', lv: 3, pts: 5, type: 'num', unit: {es: 'días', en: 'days'}, tol: 0.3,
+ title: {es: 'Midan el tiempo de flujo con CONWIP', en: 'Measure flow time with CONWIP'},
+ ctx: v => T(`La línea de Switchboards trabaja con CONWIP y ${v.cards} tarjetas. Ensamble tarda 2 días por orden.`, `The Switchboards line runs CONWIP with ${v.cards} cards. Assembly takes 2 days per order.`),
+ task: v => T('Carguen el escenario y corran hasta que el simulador se detenga en el día 40. ¿Cuál es el tiempo de flujo promedio de las últimas 5 órdenes? Lo ven en la franja de lectura.', 'Load the scenario and run until the simulator stops at day 40. What is the average flow time of the last 5 orders? See the reading bar.'),
+ scen: v => sc('conwip', 1, {cards: v.cards, tEns: 2, rate: 1}, false, 40),
+ answer: v => cwRun(v.cards, 2, 40).avg,
+ hint: v => T('Usen la velocidad 8× y no cambien parámetros después de cargar el escenario.', 'Use 8× speed and do not change parameters after loading the scenario.'),
+ explain: v => T(`El valor es ${f1(cwRun(v.cards, 2, 40).avg)} días. Con ${v.cards} tarjetas y una salida de 0.5 órdenes por día, la Ley de Little predice ${v.cards} ÷ 0.5 = ${v.cards * 2} días; la pequeña diferencia se debe a los traslados.`, `The value is ${f1(cwRun(v.cards, 2, 40).avg)} days. With ${v.cards} cards and output of 0.5 orders per day, Little's Law predicts ${v.cards} ÷ 0.5 = ${v.cards * 2} days; the small difference comes from moves.`)},
+{id: 'C4', round: 'conwip', lv: 4, pts: 7, type: 'num', unit: {es: 'tarjetas', en: 'cards'}, tol: 0,
+ title: {es: 'Ley de Little: ¿cuántas tarjetas?', en: "Little's Law: how many cards?"},
+ ctx: v => T('La línea embarca 1 orden cada 2 días (salida = 0.5 órdenes por día). Ley de Little: tiempo de flujo = WIP ÷ salida.', 'The line ships 1 order every 2 days (output = 0.5 orders per day). Little\'s Law: flow time = WIP ÷ output.'),
+ task: v => T(`¿Cuántas tarjetas necesitan para un tiempo de flujo de ${v.target} días? Calculen y comprueben en el simulador.`, `How many cards do you need for a flow time of ${v.target} days? Calculate and check in the simulator.`),
+ scen: v => sc('conwip', 1, {cards: 6, tEns: 2, rate: 1}, false, 60),
+ answer: v => v.target * 0.5,
+ hint: v => T('Despejen WIP: WIP = tiempo de flujo × salida.', 'Solve for WIP: WIP = flow time × output.'),
+ explain: v => T(`WIP = ${v.target} × 0.5 = ${v.target / 2} tarjetas. En el simulador, con ${v.target / 2} tarjetas el tiempo de flujo se estabiliza en ${f1(cwRun(v.target / 2, 2, 60).avg)} días.`, `WIP = ${v.target} × 0.5 = ${v.target / 2} cards. In the simulator, with ${v.target / 2} cards flow time levels off at ${f1(cwRun(v.target / 2, 2, 60).avg)} days.`)},
+{id: 'C5', round: 'conwip', lv: 5, pts: 8, type: 'mc',
+ title: {es: '¿Cuántas tarjetas recomiendan?', en: 'How many cards do you recommend?'},
+ ctx: v => T('La gerencia de Switchboards pide un tiempo de flujo de 10 días o menos, sin perder salida (0.5 órdenes por día).', 'Switchboards management asks for a flow time of 10 days or less without losing output (0.5 orders per day).'),
+ task: v => T('Prueben 2, 4 y 8 tarjetas (al menos 40 días cada una) y decidan.', 'Try 2, 4 and 8 cards (at least 40 days each) and decide.'),
+ scen: v => sc('conwip', 1, {cards: 4, tEns: 2, rate: 1}, false, 60),
+ opts: [{es: '2 tarjetas: el menor tiempo de flujo posible', en: '2 cards: the shortest possible flow time'}, {es: '4 tarjetas: cumple el tiempo de flujo y conserva la salida', en: '4 cards: meets the flow time and keeps output'}, {es: '8 tarjetas: más WIP protege la salida', en: '8 cards: more WIP protects output'}, {es: 'Da igual: la salida la define Ensamble', en: 'It does not matter: Assembly sets output'}], correct: 1,
+ hint: v => T('Revisen las dos metas a la vez: tiempo de flujo y salida (órdenes por día en la franja de lectura).', 'Check both targets at once: flow time and output (orders per day in the reading bar).'),
+ explain: v => { const a = cwRun(2, 2, 60), b = cwRun(4, 2, 60), c = cwRun(8, 2, 60); return T(`Con 2 tarjetas: ${f1(a.avg)} días pero salida de ${f2(a.thr)} por día; Ensamble se queda sin trabajo. Con 4: ${f1(b.avg)} días y ${f2(b.thr)} por día. Con 8: ${f1(c.avg)} días con la misma salida. Demasiadas tarjetas alargan la espera; muy pocas dejan sin trabajo al cuello de botella.`, `With 2 cards: ${f1(a.avg)} days but output of ${f2(a.thr)} per day; Assembly starves. With 4: ${f1(b.avg)} days and ${f2(b.thr)} per day. With 8: ${f1(c.avg)} days with the same output. Too many cards lengthen the wait; too few starve the bottleneck.`); }},
+// ---------------- POLCA ----------------
+{id: 'P1', round: 'polca', lv: 1, pts: 2, type: 'mc',
+ title: {es: '¿Cuándo regresa la tarjeta F/E?', en: 'When does the F/E card return?'},
+ ctx: v => T('Pedidos de ELDS: según su diseño, pasan por Fabricación (F) o por Barras de cobre (B) antes de Ensamble (E) y Prueba (P).', 'ELDS orders: depending on design, they go through Fabrication (F) or Copper busbars (B) before Assembly (E) and Test (P).'),
+ task: v => T('En POLCA, ¿cuándo regresa una tarjeta F/E a Fabricación?', 'In POLCA, when does an F/E card return to Fabrication?'),
+ opts: [{es: 'Cuando Ensamble termina la orden', en: 'When Assembly finishes the order'}, {es: 'Cuando Fabricación termina la orden', en: 'When Fabrication finishes the order'}, {es: 'Cuando la orden se embarca', en: 'When the order ships'}, {es: 'Al inicio de cada turno', en: 'At the start of each shift'}], correct: 0,
+ hint: v => T('El lazo F/E une a dos células. ¿Cuál de las dos libera la tarjeta?', 'The F/E loop links two cells. Which one releases the card?'),
+ explain: v => T('La tarjeta acompaña a la orden desde F y regresa cuando la célula destino (E) la termina. Así F solo inicia lo que E puede recibir (Suri, 1998).', 'The card travels with the order from F and returns when the downstream cell (E) finishes it. So F only starts what E can take (Suri, 1998).')},
+{id: 'P2', round: 'polca', lv: 2, pts: 3, type: 'mc',
+ title: {es: 'Predicción: Ensamble se vuelve lenta', en: 'Prediction: Assembly slows down'},
+ ctx: v => T('Sin control, cada célula inicia sus órdenes cuando llega la fecha de autorización. Ensamble pasa a 3 días por orden.', 'Without control, each cell starts its orders when the authorization date arrives. Assembly goes to 3 days per order.'),
+ task: v => T('Predigan y luego verifiquen hasta el día 30: ¿qué hacen Fabricación y Barras?', 'Predict and then check up to day 30: what do Fabrication and Busbars do?'),
+ scen: v => sc('polca', 0, {fe: 3, be: 2, ep: 3, tSlow: 3}, true, 30),
+ opts: [{es: 'Siguen iniciando órdenes según su fecha y la fila frente a Ensamble crece', en: 'They keep starting orders by date and the queue before Assembly grows'}, {es: 'Se detienen solas', en: 'They stop by themselves'}, {es: 'Bajan su velocidad al ritmo de Ensamble', en: 'They slow down to Assembly\'s pace'}, {es: 'Mandan las órdenes directo a Prueba', en: 'They send orders straight to Test'}], correct: 0,
+ hint: v => T('Sin tarjetas, ¿qué señal recibe Fabricación de que Ensamble está lenta?', 'Without cards, what signal does Fabrication get that Assembly is slow?'),
+ explain: v => T(`Sin tarjetas no hay señal de capacidad: F y B siguen su fecha. Con Ensamble lenta, la fila llega a ${poRun(0, 3, 2, 30).mq} órdenes al día 30.`, `Without cards there is no capacity signal: F and B follow their dates. With slow Assembly the queue reaches ${poRun(0, 3, 2, 30).mq} orders by day 30.`)},
+{id: 'P3', round: 'polca', lv: 3, pts: 5, type: 'num', unit: {es: 'órdenes', en: 'orders'}, tol: 0,
+ title: {es: 'Midan la fila con POLCA', en: 'Measure the queue with POLCA'},
+ ctx: v => T(`ELDS con POLCA: lazo F/E de ${v.fe} tarjetas, B/E de 2 y E/P de 3. Ensamble está lenta (3 días por orden).`, `ELDS with POLCA: F/E loop with ${v.fe} cards, B/E with 2 and E/P with 3. Assembly is slow (3 days per order).`),
+ task: v => T('Carguen el escenario y corran hasta que se detenga en el día 40. ¿Cuál es la fila máxima frente a Ensamble?', 'Load the scenario and run until it stops at day 40. What is the maximum queue before Assembly?'),
+ scen: v => sc('polca', 1, {fe: v.fe, be: 2, ep: 3, tSlow: 3}, true, 40),
+ answer: v => poRun(1, v.fe, 2, 40).mq,
+ hint: v => T('La franja de lectura muestra la fila máxima de la corrida.', 'The reading bar shows the run\'s maximum queue.'),
+ explain: v => T(`La fila máxima es ${poRun(1, v.fe, 2, 40).mq}. Nunca puede pasar de F/E + B/E = ${v.fe + 2}, porque cada orden en la fila lleva una de esas tarjetas.`, `The maximum queue is ${poRun(1, v.fe, 2, 40).mq}. It can never exceed F/E + B/E = ${v.fe + 2}, because every order in the queue carries one of those cards.`)},
+{id: 'P4', round: 'polca', lv: 4, pts: 7, type: 'mc',
+ title: {es: 'Menos tarjetas F/E: ¿qué cambia?', en: 'Fewer F/E cards: what changes?'},
+ ctx: v => T('Ensamble lenta (3 días por orden), B/E = 2 y E/P = 3.', 'Slow Assembly (3 days per order), B/E = 2 and E/P = 3.'),
+ task: v => T('Comparen F/E = 3 contra F/E = 1 hasta el día 40. ¿Qué pasa con las órdenes embarcadas y con la fila?', 'Compare F/E = 3 versus F/E = 1 up to day 40. What happens to shipped orders and the queue?'),
+ scen: v => sc('polca', 1, {fe: 3, be: 2, ep: 3, tSlow: 3}, true, 40),
+ opts: [{es: 'Embarques casi iguales y fila menor: Ensamble es la restricción', en: 'Almost the same shipments and a shorter queue: Assembly is the constraint'}, {es: 'Embarques mucho menores: faltan órdenes en Ensamble', en: 'Much lower shipments: Assembly runs out of orders'}, {es: 'Embarques mayores porque hay menos fila', en: 'Higher shipments because the queue is shorter'}, {es: 'No cambia nada', en: 'Nothing changes'}], correct: 0,
+ hint: v => T('Anoten embarcadas y fila máxima de cada corrida; la gráfica compara la corrida actual con la anterior.', 'Write down shipped and maximum queue for each run; the chart compares the current run with the previous one.'),
+ explain: v => { const a = poRun(1, 3, 2, 40), b = poRun(1, 1, 2, 40); return T(`F/E = 3: ${a.shipped} embarcadas y fila máxima de ${a.mq}. F/E = 1: ${b.shipped} embarcadas y fila máxima de ${b.mq}. La salida la define Ensamble; quitar tarjetas reduce el WIP sin perder salida, mientras haya trabajo listo para la restricción.`, `F/E = 3: ${a.shipped} shipped and maximum queue of ${a.mq}. F/E = 1: ${b.shipped} shipped and maximum queue of ${b.mq}. Assembly sets output; removing cards cuts WIP without losing output, as long as the constraint has work ready.`); }},
+{id: 'P5', round: 'polca', lv: 5, pts: 8, type: 'mc',
+ title: {es: '¿Quitar POLCA porque las células se paran?', en: 'Drop POLCA because cells stop?'},
+ ctx: v => T('En ELDS, un supervisor propone quitar POLCA porque «Fabricación y Barras se quedan paradas cuando Ensamble se atrasa».', 'In ELDS a supervisor proposes dropping POLCA because "Fabrication and Busbars sit idle when Assembly falls behind".'),
+ task: v => T('Con lo que observaron, ¿cuál es la mejor respuesta?', 'Based on what you observed, what is the best answer?'),
+ opts: [{es: 'Tiene razón: una célula parada es pérdida; conviene adelantar trabajo', en: 'He is right: an idle cell is waste; it is better to get ahead'}, {es: 'Detenerse es la señal correcta: producir lo que Ensamble no puede recibir solo crea fila; el tiempo libre se usa para apoyar a Ensamble o en mejora', en: 'Stopping is the right signal: making what Assembly cannot take only builds a queue; use the free time to help Assembly or for improvement'}, {es: 'Subir todos los lazos a 5 tarjetas para que nadie se detenga', en: 'Raise every loop to 5 cards so nobody stops'}, {es: 'Quitar las fechas de autorización para que cada célula elija', en: 'Remove authorization dates so each cell chooses'}], correct: 1,
+ hint: v => T('¿Qué ganó la planta con lo que F y B produjeron de más en el escenario sin control?', 'What did the plant gain from what F and B overproduced in the no-control scenario?'),
+ explain: v => T('Con Ensamble lenta, producir de más no sube los embarques: solo crea fila, material atrapado y prioridades confusas. La pausa de F y B es la señal de capacidad que POLCA busca; ese tiempo se usa para apoyar al cuello de botella o en mejora.', 'With slow Assembly, overproducing does not raise shipments: it only builds a queue, trapped material and confused priorities. The F and B pause is the capacity signal POLCA is designed for; use that time to support the bottleneck or for improvement.')},
+// ---------------- HEIJUNKA ----------------
+{id: 'H1', round: 'heijunka', lv: 1, pts: 2, type: 'mc',
+ title: {es: '¿Qué indica el kanban de producción?', en: 'What does the production kanban say?'},
+ ctx: v => T('Componentes comunes de Switchboards: A interruptor estándar, B gabinete estándar y C kit de barras.', 'Switchboards common components: A standard breaker, B standard enclosure and C busbar kit.'),
+ task: v => T('¿Qué indica el kanban de producción que sale de la caja heijunka?', 'What does the production kanban leaving the heijunka box say?'),
+ opts: [{es: 'Qué pieza debe hacer la célula en ese pitch', en: 'Which part the cell must make in that pitch'}, {es: 'Cuántas piezas hay en el supermercado', en: 'How many parts are in the supermarket'}, {es: 'Qué pedido se embarca', en: 'Which order ships'}, {es: 'Quién opera la célula', en: 'Who runs the cell'}], correct: 0,
+ hint: v => T('Cada casilla de la caja corresponde a un intervalo de 30 minutos.', 'Each box slot is a 30-minute interval.'),
+ explain: v => T('La caja reparte un kanban por pitch y la célula hace solo esa pieza. Así la mezcla A-B-A-C-A-B queda nivelada a lo largo del día (Smalley, 2004).', 'The box releases one kanban per pitch and the cell makes only that part. The A-B-A-C-A-B mix is leveled across the day (Smalley, 2004).')},
+{id: 'H2', round: 'heijunka', lv: 2, pts: 3, type: 'mc',
+ title: {es: '¿Por qué hay faltantes por lotes?', en: 'Why are there stockouts with batches?'},
+ ctx: v => T('Por lotes la célula hace AAAAAA BBBB CC: en el día produce lo mismo que Ensamble consume (A 6, B 4, C 2).', 'With batches the cell makes AAAAAA BBBB CC: over the day it makes the same as Assembly uses (A 6, B 4, C 2).'),
+ task: v => T('Carguen el escenario y corran el ciclo de 12 pitches. ¿Por qué hay faltantes?', 'Load the scenario and run the 12-pitch cycle. Why are there stockouts?'),
+ scen: v => sc('heijunka', 0, {inv: 1}, false, 12 * PITCH),
+ opts: [{es: 'La secuencia de producción no coincide con la de consumo', en: 'The production sequence does not match the consumption sequence'}, {es: 'La célula es más lenta que Ensamble', en: 'The cell is slower than Assembly'}, {es: 'El supermercado es demasiado pequeño', en: 'The supermarket is too small'}, {es: 'Ensamble consume más de lo planeado', en: 'Assembly uses more than planned'}], correct: 0,
+ hint: v => T('Comparen la fila del programa con la fila «Lo que consume Ensamble».', 'Compare the schedule row with the "What Assembly uses" row.'),
+ explain: v => T('El volumen coincide, pero el orden no: mientras la célula hace A, Ensamble pide B y C. Se acumulan A y faltan las demás.', 'Volume matches but sequence does not: while the cell makes A, Assembly asks for B and C. A piles up and the others run out.')},
+{id: 'H3', round: 'heijunka', lv: 3, pts: 5, type: 'num', unit: {es: 'faltantes', en: 'stockouts'}, tol: 0,
+ title: {es: 'Cuenten los faltantes por lotes', en: 'Count stockouts with batches'},
+ ctx: v => T('Por lotes, con 1 pieza inicial de cada producto en el supermercado.', 'Batches, with 1 starting part of each product in the supermarket.'),
+ task: v => T('Carguen el escenario y corran hasta que se detenga (12 pitches). ¿Cuántos faltantes hubo en Ensamble?', 'Load the scenario and run until it stops (12 pitches). How many stockouts did Assembly have?'),
+ scen: v => sc('heijunka', 0, {inv: 1}, false, 12 * PITCH),
+ answer: v => hkRun(0, 1, 12).short,
+ hint: v => T('Cuenten las ✗ en la fila «Lo que consume Ensamble» o lean el indicador de faltantes.', 'Count the ✗ in the "What Assembly uses" row or read the stockout indicator.'),
+ explain: v => T(`Hubo ${hkRun(0, 1, 12).short} faltantes, con un inventario máximo de ${hkRun(0, 1, 12).maxinv} piezas en el supermercado.`, `There were ${hkRun(0, 1, 12).short} stockouts, with maximum inventory of ${hkRun(0, 1, 12).maxinv} parts in the supermarket.`)},
+{id: 'H4', round: 'heijunka', lv: 4, pts: 7, type: 'num', unit: {es: 'piezas', en: 'parts'}, tol: 0,
+ title: {es: '¿Cuánto inventario necesita el lote?', en: 'How much inventory do batches need?'},
+ ctx: v => T('Por lotes, la planta quiere cero faltantes en 24 pitches (dos ciclos).', 'With batches, the plant wants zero stockouts over 24 pitches (two cycles).'),
+ task: v => T('Con el control «Inventario inicial», encuentren el inventario inicial mínimo por producto (1 a 4) que da cero faltantes en 24 pitches.', 'Using the "Starting inventory" control, find the minimum starting inventory per product (1 to 4) that gives zero stockouts in 24 pitches.'),
+ scen: v => sc('heijunka', 0, {inv: 1}, false, 24 * PITCH),
+ answer: v => hkMinInv(),
+ hint: v => T('Suban el inventario inicial de uno en uno y vuelvan a correr los 24 pitches.', 'Raise starting inventory one step at a time and rerun the 24 pitches.'),
+ explain: v => { const i = hkMinInv(); return T(`Se necesitan ${i} piezas de cada producto: el inventario máximo sube a ${hkRun(0, i, 24).maxinv} piezas. El lote compensa el desfase con inventario.`, `It takes ${i} parts of each product: maximum inventory rises to ${hkRun(0, i, 24).maxinv} parts. Batching covers the mismatch with inventory.`); }},
+{id: 'H5', round: 'heijunka', lv: 5, pts: 8, type: 'mc',
+ title: {es: '¿Lotes o heijunka para Switchboards?', en: 'Batches or heijunka for Switchboards?'},
+ ctx: v => T('Comparen lotes contra heijunka + kanban, ambos con el inventario que evita faltantes.', 'Compare batches with heijunka + kanban, each with the inventory that avoids stockouts.'),
+ task: v => T('Corran heijunka + kanban con inventario inicial 1 durante 24 pitches. ¿Qué recomiendan para los componentes comunes de Switchboards?', 'Run heijunka + kanban with starting inventory 1 for 24 pitches. What do you recommend for Switchboards common components?'),
+ scen: v => sc('heijunka', 1, {inv: 1}, false, 24 * PITCH),
+ opts: [{es: 'Lotes con más inventario, para evitar cambios de producto', en: 'Batches with more inventory, to avoid product changeovers'}, {es: 'Heijunka + kanban, siempre que la célula pueda cambiar de producto dentro del pitch (SMED)', en: 'Heijunka + kanban, provided the cell can change product within the pitch (SMED)'}, {es: 'Heijunka para todo, incluidos los diseños especiales de cada pedido', en: 'Heijunka for everything, including each order\'s special designs'}, {es: 'Lotes más grandes para reducir faltantes', en: 'Larger batches to reduce stockouts'}], correct: 1,
+ hint: v => T('Comparen el inventario máximo de cada opción y piensen qué condición necesita la célula para hacer una pieza distinta cada 30 minutos.', 'Compare the maximum inventory of each option and think about what the cell needs to make a different part every 30 minutes.'),
+ explain: v => { const i = hkMinInv(); return T(`Lotes necesitó ${hkRun(0, i, 24).maxinv} piezas de inventario máximo para no fallar; heijunka lo logra con ${hkRun(1, 1, 24).maxinv} y cero faltantes. La condición es poder cambiar de producto rápido (SMED). Lo único de cada pedido no va a la caja: se programa por orden.`, `Batches needed ${hkRun(0, i, 24).maxinv} parts of maximum inventory to avoid failures; heijunka does it with ${hkRun(1, 1, 24).maxinv} and zero stockouts. The condition is fast changeovers (SMED). Each order's unique content does not go in the box: it is scheduled order by order.`); }},
+// ---------------- INTEGRADOR (CREAR) ----------------
+{id: 'X1', round: 'final', lv: 6, pts: 10, type: 'design', tab: 'conwip',
+ title: {es: 'Diseñen CONWIP para una nueva demanda', en: 'Design CONWIP for a new demand'},
+ ctx: v => T('Nueva familia de Switchboards: Ensamble tarda 3 días por orden y llega 1 orden nueva por día. La capacidad de Ensamble es 1 ÷ 3 ≈ 0.33 órdenes por día.', 'New Switchboards family: Assembly takes 3 days per order and 1 new order arrives per day. Assembly capacity is 1 ÷ 3 ≈ 0.33 orders per day.'),
+ task: v => T('Elijan el número de tarjetas para cumplir las dos metas: tiempo de flujo de 10 días o menos y salida de 0.30 órdenes por día o más. Pueden probar su diseño (80 días) antes de enviarlo.', 'Choose the number of cards to meet both targets: flow time of 10 days or less and output of 0.30 orders per day or more. You can test your design (80 days) before submitting.'),
+ fields: [{id: 'cards', label: {es: 'Tarjetas CONWIP', en: 'CONWIP cards'}, min: 1, max: 12}],
+ test: r => sc('conwip', 1, {cards: r.cards, tEns: 3, rate: 1}, false, 80),
+ check: r => { const s = cwRun(r.cards, 3, 80); const a = s.avg <= 10, b = s.thr >= 0.3; return {frac: (a ? 0.5 : 0) + (b ? 0.5 : 0), detail: T(`Tiempo de flujo: ${f1(s.avg)} días (${a ? 'cumple' : 'no cumple'}) · salida: ${f2(s.thr)} por día (${b ? 'cumple' : 'no cumple'}).`, `Flow time: ${f1(s.avg)} days (${a ? 'met' : 'not met'}) · output: ${f2(s.thr)} per day (${b ? 'met' : 'not met'}).`)}; },
+ hint: v => T('Little: tarjetas ≈ tiempo de flujo × salida = 10 × 0.33. Con muy pocas tarjetas, Ensamble se queda sin trabajo.', 'Little: cards ≈ flow time × output = 10 × 0.33. With too few cards, Assembly starves.'),
+ explain: v => { const ok = []; for (let c = 1; c <= 12; c++) { const s = cwRun(c, 3, 80); if (s.avg <= 10 && s.thr >= 0.3) ok.push(c); } return T(`Cumplen ambas metas: ${ok.join(', ')} tarjetas. Con menos, Ensamble se queda sin trabajo; con más, el tiempo de flujo pasa de 10 días.`, `Both targets are met with: ${ok.join(', ')} cards. With fewer, Assembly starves; with more, flow time exceeds 10 days.`); }},
+{id: 'X2', round: 'final', lv: 6, pts: 8, type: 'design', tab: 'polca',
+ title: {es: 'Diseñen los lazos POLCA de ELDS', en: 'Design the ELDS POLCA loops'},
+ ctx: v => T('Ensamble lenta (3 días por orden) y lazo E/P de 3 tarjetas.', 'Slow Assembly (3 days per order) and an E/P loop of 3 cards.'),
+ task: v => T('Elijan las tarjetas F/E y B/E para que la fila máxima frente a Ensamble sea de 3 órdenes o menos y se embarquen al menos 11 órdenes al día 40.', 'Choose the F/E and B/E cards so the maximum queue before Assembly is 3 orders or fewer and at least 11 orders ship by day 40.'),
+ fields: [{id: 'fe', label: {es: 'Tarjetas F/E', en: 'F/E cards'}, min: 1, max: 5}, {id: 'be', label: {es: 'Tarjetas B/E', en: 'B/E cards'}, min: 1, max: 5}],
+ test: r => sc('polca', 1, {fe: r.fe, be: r.be, ep: 3, tSlow: 3}, true, 40),
+ check: r => { const s = poRun(1, r.fe, r.be, 40); const a = s.mq <= 3, b = s.shipped >= 11; return {frac: (a ? 0.5 : 0) + (b ? 0.5 : 0), detail: T(`Fila máxima: ${s.mq} (${a ? 'cumple' : 'no cumple'}) · embarcadas: ${s.shipped} (${b ? 'cumple' : 'no cumple'}).`, `Maximum queue: ${s.mq} (${a ? 'met' : 'not met'}) · shipped: ${s.shipped} (${b ? 'met' : 'not met'}).`)}; },
+ hint: v => T('La fila no puede pasar de F/E + B/E. Con una sola tarjeta en total, Ensamble puede quedarse sin trabajo.', 'The queue cannot exceed F/E + B/E. With only one card in total, Assembly may starve.'),
+ explain: v => { const ok = []; for (let a = 1; a <= 5; a++) for (let b = 1; b <= 5; b++) { const s = poRun(1, a, b, 40); if (s.mq <= 3 && s.shipped >= 11) ok.push(`F/E ${a} + B/E ${b}`); } return T(`Combinaciones que cumplen: ${ok.join('; ')}.`, `Combinations that meet both: ${ok.join('; ')}.`); }},
+{id: 'X3', round: 'final', lv: 6, pts: 7, type: 'match',
+ title: {es: '¿Qué modelo para cada familia de MTY 1.0?', en: 'Which model for each MTY 1.0 family?'},
+ ctx: v => T('Diseñen el sistema de programación de la planta asignando un modelo a cada caso.', 'Design the plant\'s scheduling system by assigning a model to each case.'),
+ task: v => T('Elijan el modelo más adecuado para cada caso.', 'Choose the most suitable model for each case.'),
+ items: [{es: 'Switchboards de configuración estándar que siguen la misma ruta (Fabricación → Ensamble → Prueba)', en: 'Standard-configuration Switchboards that follow the same route (Fabrication → Assembly → Test)'},
+         {es: 'Pedidos de ELDS que, según su diseño, pasan por Fabricación o por Barras de cobre antes de Ensamble', en: 'ELDS orders that, depending on design, go through Fabrication or Copper busbars before Assembly'},
+         {es: 'Componentes comunes y repetitivos que alimentan a Ensamble (interruptor, gabinete y kit de barras estándar)', en: 'Common, repetitive components that feed Assembly (standard breaker, enclosure and busbar kit)'},
+         {es: 'Ingeniería especial única de un pedido, sin repetición', en: 'One-off special engineering for a single order'}],
+ key: [0, 1, 2, 3],
+ hint: v => T('CONWIP: rutas parecidas. POLCA: rutas distintas entre células. Heijunka: piezas repetitivas. Lo único se programa por orden.', 'CONWIP: similar routes. POLCA: different routes between cells. Heijunka: repetitive parts. One-offs are scheduled order by order.'),
+ explain: v => T('CONWIP para la familia con ruta común; POLCA para ELDS con rutas que cambian por pedido; heijunka + kanban para componentes repetitivos; y programación por orden (control de carga) para la ingeniería única.', 'CONWIP for the common-route family; POLCA for ELDS with routes that vary by order; heijunka + kanban for repetitive components; and order-by-order scheduling (workload control) for one-off engineering.')}
+];
+
+// ======================= STATE =======================
+const KEY = 'retoLeanScheduling_v1';
+let S = null;
+function blank() { return {lang: LANG, team: '', m1: '', m2: '', area: 'Switchboards', started: 0, finished: 0, idx: 0, ans: {}, seen: {}, tourDone: false, seed: 0}; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* almacenamiento no disponible */ } }
+function load() { try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+let V = variant(1);
+
+// ======================= SCORING =======================
+function chMax(c) { return c.pts; }
+function ansOf(c) { return S.ans[c.id] || (S.ans[c.id] = {tries: [], hint: false, done: false, pts: 0}); }
+function finalPts(c, a) {
+  let best = 0; a.tries.forEach((t, i) => { const f = (t.frac != null ? t.frac : (t.ok ? 1 : 0)) * (i === 0 ? 1 : 0.5); best = Math.max(best, f); });
+  return Math.round(c.pts * best * (a.hint ? 0.8 : 1) * 100) / 100;
+}
+function totals() {
+  const byRound = {}, byLv = {}; let tot = 0;
+  for (const c of CH) {
+    const a = S.ans[c.id], p = a && a.done ? a.pts : 0; tot += p;
+    byRound[c.round] = byRound[c.round] || [0, 0]; byRound[c.round][0] += p; byRound[c.round][1] += c.pts;
+    byLv[c.lv] = byLv[c.lv] || [0, 0]; byLv[c.lv][0] += p; byLv[c.lv][1] += c.pts;
+  }
+  return {tot: Math.round(tot), raw: tot, byRound, byLv};
+}
+function band(n) {
+  if (n >= 90) return {t: T('Sobresaliente', 'Outstanding'), c: '#2F7D32'};
+  if (n >= 80) return {t: T('Notable', 'Very good'), c: '#2F7D32'};
+  if (n >= 70) return {t: T('Aprobado', 'Pass'), c: '#B26A00'};
+  return {t: T('No aprobado', 'Not passed'), c: '#E0000D'};
+}
+
+// ======================= SIMULATOR UI =======================
+const TABS = {
+  conwip: {modes: [{es: 'Sin control', en: 'No control'}, {es: 'Con CONWIP', en: 'With CONWIP'}], step: 1,
+    params: [{id: 'cards', l: {es: 'Tarjetas', en: 'Cards'}, min: 1, max: 12, val: 6, only: 1}, {id: 'tEns', l: {es: 'Ensamble (días)', en: 'Assembly (days)'}, min: 1, max: 3, val: 2}, {id: 'rate', l: {es: 'Llegadas/día', en: 'Arrivals/day'}, min: 0.4, max: 1.2, step: 0.1, val: 1}]},
+  polca: {modes: [{es: 'Sin control', en: 'No control'}, {es: 'Con POLCA', en: 'With POLCA'}], step: 1,
+    params: [{id: 'fe', l: {es: 'F/E', en: 'F/E'}, min: 1, max: 5, val: 3, only: 1}, {id: 'be', l: {es: 'B/E', en: 'B/E'}, min: 1, max: 5, val: 2, only: 1}, {id: 'ep', l: {es: 'E/P', en: 'E/P'}, min: 1, max: 5, val: 3, only: 1}, {id: 'tSlow', l: {es: 'Lenta (días)', en: 'Slow (days)'}, min: 2, max: 4, val: 3}], toggle: true},
+  heijunka: {modes: [{es: 'Por lotes', en: 'Batches'}, {es: 'Heijunka + kanban', en: 'Heijunka + kanban'}], step: PITCH,
+    params: [{id: 'inv', l: {es: 'Inventario inicial', en: 'Starting inventory'}, min: 1, max: 4, val: 1}]}
+};
+const U = {tab: 'conwip', mode: {conwip: 0, polca: 0, heijunka: 0}, P: {conwip: {}, polca: {}, heijunka: {}}, slow: false, running: false, speed: 2, stop: 0, stopHit: false, scenLabel: '', prev: null, sim: null, acc: 0, last: 0, animT: 0, scenFor: '', isTest: false, scenKeys: [], runs: [], baseSig: {}, readAck: {}};
+for (const k in TABS) for (const p of TABS[k].params) U.P[k][p.id] = p.val;
+let CV = null, g = null, CHC = null, cg = null, rafOn = false;
+function simParams() { return Object.assign({mode: U.mode[U.tab]}, U.P[U.tab]); }
+function runLabel() {
+  const m = TX(TABS[U.tab].modes[U.mode[U.tab]]); const p = U.P[U.tab];
+  if (U.tab === 'conwip') return m + (U.mode.conwip ? ` · ${p.cards} ${T('tarjetas', 'cards')}` : '') + ` · ${T('Ensamble', 'Assembly')} ${p.tEns} d`;
+  if (U.tab === 'polca') return m + (U.mode.polca ? ` · F/E ${p.fe} B/E ${p.be} E/P ${p.ep}` : '') + (U.slow ? ` · ${T('Ensamble lenta', 'slow Assembly')}` : '');
+  return m + ` · ${T('inv. inicial', 'start inv.')} ${p.inv}`;
+}
+function newSim(keepPrev) {
+  if (keepPrev && U.sim && U.sim.t > 3) U.prev = {series: chartSeries(U.sim), label: U.sim._label, tab: U.sim._tab};
+  U.sim = new SIMS[U.tab](simParams()); U.sim._label = runLabel(); U.sim._tab = U.tab; if (U.tab === 'polca') U.sim.slow = U.slow;
+  U.acc = 0; U.stopHit = false; if (U.prev && U.prev.tab !== U.tab) U.prev = null;
+}
+function runMetrics() {
+  const s = U.sim;
+  if (U.tab === 'conwip') return {avg: s.flows.length ? avg5(s) : 0, thr: s.t >= 20 ? thr(s, s.t - 20, s.t) : 0, wip: s.wip, shipped: s.shipped};
+  if (U.tab === 'polca') return {mq: s.maxQ || 0, shipped: s.shipped};
+  return {short: s.short, maxinv: s.maxinv};
+}
+function renderRunLog() {
+  const el = $('runlog'); if (!el) return;
+  const c = CH[S.idx], rows = U.runs.filter(r => r.cid === c.id);
+  if (!rows.length) { el.innerHTML = `<b>${T('Bitácora de corridas del reto', 'Challenge run log')}</b><p class="muted" style="margin:4px 0 0;font-size:13px">${T('Cada vez que un escenario del reto llegue al punto de lectura, sus resultados se anotan aquí para comparar.', 'Each time a challenge scenario reaches the reading point, its results are logged here for comparison.')}</p>`; return; }
+  const tab = rows[0].tab;
+  const head = {conwip: [T('Tiempo de flujo prom. (días)', 'Avg. flow time (days)'), T('Salida (órdenes/día)', 'Output (orders/day)'), 'WIP', T('Embarcadas', 'Shipped')], polca: [T('Fila máxima', 'Max queue'), T('Embarcadas', 'Shipped')], heijunka: [T('Faltantes', 'Stockouts'), T('Inventario máximo', 'Max inventory')]}[tab];
+  const cells = r => tab === 'conwip' ? [f1(r.m.avg), f2(r.m.thr), r.m.wip, r.m.shipped] : tab === 'polca' ? [r.m.mq, r.m.shipped] : [r.m.short, r.m.maxinv];
+  el.innerHTML = `<b>${T('Bitácora de corridas del reto', 'Challenge run log')}</b><table style="margin-top:6px"><thead><tr><th>#</th><th>${T('Corrida', 'Run')}</th>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.label)}</td>${cells(r).map(x => `<td><b>${x}</b></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function runSig() { return JSON.stringify((U.scenKeys || []).map(k => U.P[U.tab][k])); }
+function loadScenario(s, label, cid, isTest) {
+  U.tab = s.tab; U.mode[s.tab] = s.mode; Object.assign(U.P[s.tab], s.p); if (s.tab === 'polca') U.slow = s.slow;
+  U.scenFor = cid || ''; U.isTest = !!isTest; U.scenKeys = Object.keys(s.p); if (cid && !isTest) U.baseSig[cid] = runSig();
+  setRunning(false); newSim(true); U.stop = s.stop; U.scenLabel = label || ''; renderSimControls(); drawAll(); renderGuide(true);
+  const sb = $('simbar'), gd = $('guide'); if (sb) window.scrollTo({top: sb.getBoundingClientRect().top + window.scrollY - (gd ? gd.offsetHeight : 0) - 90, behavior: 'smooth'});
+}
+function manualChange() { U.stop = 0; U.scenLabel = ''; U.scenFor = ''; U.isTest = false; }
+function stepOnce() { if (U.stop && U.sim.t >= U.stop - 1e-9) { if (!U.stopHit) { U.stopHit = true; setRunning(false); if (U.scenFor) U.runs.push({cid: U.scenFor, tab: U.tab, label: U.sim._label, m: runMetrics(), p: Object.assign({}, U.P[U.tab]), sig: runSig()}); renderRunLog(); if (g) { readout(); renderGuide(); } } return false; } U.sim.step(); return true; }
+function setRunning(r) {
+  U.running = r; const b = $('play'); if (!b) return;
+  b.querySelector('span').textContent = r ? T('Pausar', 'Pause') : T('Reproducir', 'Play');
+  b.querySelector('svg').innerHTML = r ? '<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/>' : '<path d="M4 2.5v11l9-5.5z" fill="currentColor"/>';
+  U.last = performance.now();
+}
+function chartSeries(s) {
+  if (s instanceof ConwipSim) return s.flows.map((x, i) => [i + 1, x[1]]);
+  if (s instanceof PolcaSim) return s.hist.map(x => [x[0], x[1]]);
+  return s.hist.map(x => [x[0], x[1]]);
+}
+function readout() {
+  const s = U.sim; let h = '';
+  if (U.tab === 'conwip') {
+    const d = s.t, a = s.flows.length ? f1(avg5(s)) : '—', th = d >= 20 ? f2(thr(s, d - 20, d)) : '—';
+    h = T(`Día <b>${Math.floor(d + 0.01)}</b> · Tiempo de flujo promedio (últimas 5 órdenes): <b>${a} días</b> · WIP: <b>${s.wip}</b> · Embarcadas: <b>${s.shipped}</b> · Salida (últimos 20 días): <b>${th}</b> órdenes/día`,
+          `Day <b>${Math.floor(d + 0.01)}</b> · Average flow time (last 5 orders): <b>${a} days</b> · WIP: <b>${s.wip}</b> · Shipped: <b>${s.shipped}</b> · Output (last 20 days): <b>${th}</b> orders/day`);
+  } else if (U.tab === 'polca') {
+    h = T(`Día <b>${Math.floor(s.t + 0.01)}</b> · Fila máxima frente a Ensamble: <b>${s.maxQ || 0}</b> · Fila actual: <b>${s.eq.length}</b> · Embarcadas: <b>${s.shipped}</b> · Ensamble: <b>${s.slow ? 'lenta' : 'normal'}</b>`,
+          `Day <b>${Math.floor(s.t + 0.01)}</b> · Maximum queue before Assembly: <b>${s.maxQ || 0}</b> · Current queue: <b>${s.eq.length}</b> · Shipped: <b>${s.shipped}</b> · Assembly: <b>${s.slow ? 'slow' : 'normal'}</b>`);
+  } else {
+    const pt = Math.floor(s.t / PITCH + 0.01);
+    h = T(`Pitch <b>${pt}</b> · Faltantes en Ensamble: <b>${s.short}</b> · Inventario máximo: <b>${s.maxinv}</b> piezas · Piezas en supermercado: <b>${s.inv}</b>`,
+          `Pitch <b>${pt}</b> · Stockouts at Assembly: <b>${s.short}</b> · Maximum inventory: <b>${s.maxinv}</b> parts · Parts in supermarket: <b>${s.inv}</b>`);
+  }
+  if (U.stop) {
+    const lim = U.tab === 'heijunka' ? T(`${Math.round(U.stop / PITCH)} pitches`, `${Math.round(U.stop / PITCH)} pitches`) : T(`día ${U.stop}`, `day ${U.stop}`);
+    h += `<span class="stop">${U.stopHit ? T(`Punto de lectura alcanzado (${lim}): estos son los valores para responder.`, `Reading point reached (${lim}): these are the values to answer with.`) : T(`Escenario del reto cargado${U.scenLabel ? ' (' + esc(U.scenLabel) + ')' : ''}: el simulador se detendrá en ${lim}.`, `Challenge scenario loaded${U.scenLabel ? ' (' + esc(U.scenLabel) + ')' : ''}: the simulator will stop at ${lim}.`)}</span>`;
+  }
+  $('readout').innerHTML = h;
+}
+function drawChart() {
+  const W = 1200, Hh = 300, x0 = 80, y0 = 30, w = W - 110, h = Hh - 80; cg.clearRect(0, 0, W, Hh);
+  const cur = chartSeries(U.sim), pv = U.prev ? U.prev.series : [];
+  const ttl = {conwip: T('Tiempo de flujo por orden embarcada (días)', 'Flow time per shipped order (days)'), polca: T('Fila frente a Ensamble (órdenes) por día', 'Queue before Assembly (orders) by day'), heijunka: T('Piezas en supermercado por pitch', 'Parts in supermarket by pitch')}[U.tab];
+  $('ctitle').textContent = ttl; $('lcur').textContent = T('Actual: ', 'Current: ') + U.sim._label; $('lprev').textContent = U.prev ? T('Anterior: ', 'Previous: ') + U.prev.label : T('Anterior: cambie un parámetro para comparar', 'Previous: change a parameter to compare');
+  const all = cur.concat(pv); const xmax = Math.max(10, ...all.map(p => p[0])), ymax = Math.max(4, ...all.map(p => p[1])) * 1.15;
+  cg.font = `600 20px ${FF}`; cg.fillStyle = K.g2; cg.strokeStyle = '#EDEDED'; cg.lineWidth = 1; const stepY = ymax > 20 ? 5 : ymax > 8 ? 2 : 1;
+  for (let v = 0; v <= ymax; v += stepY) { const yy = y0 + h - v / ymax * h; cg.beginPath(); cg.moveTo(x0, yy); cg.lineTo(x0 + w, yy); cg.stroke(); cg.textAlign = 'right'; cg.fillText(v, x0 - 12, yy + 7); }
+  cg.strokeStyle = K.line; cg.lineWidth = 2; cg.beginPath(); cg.moveTo(x0, y0); cg.lineTo(x0, y0 + h); cg.lineTo(x0 + w, y0 + h); cg.stroke();
+  const plot = (s, c, lw, dash) => { if (s.length < 2) return; cg.strokeStyle = c; cg.lineWidth = lw; cg.setLineDash(dash || []); cg.lineJoin = 'round'; cg.beginPath(); s.forEach(([x, y], i) => { const px = x0 + x / xmax * w, py = y0 + h - y / ymax * h; i ? cg.lineTo(px, py) : cg.moveTo(px, py); }); cg.stroke(); cg.setLineDash([]); };
+  plot(pv, '#9E9E9E', 5, [12, 9]); plot(cur, K.red, 6);
+}
+function drawAll() { if (!g) return; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, 1920, 1080); U.sim.draw(U.animT); readout(); drawChart(); }
+let tick = 0;
+function loop(now) {
+  if (!CV || !document.body.contains(CV)) { rafOn = false; return; }
+  const dt = Math.min(0.1, (now - U.last) / 1000); U.last = now; U.animT += dt;
+  if (U.running) { U.acc += dt * U.speed; while (U.acc >= DT) { if (!stepOnce()) { U.acc = 0; break; } U.acc -= DT; } }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, 1920, 1080); U.sim.draw(U.animT);
+  if ((tick = (tick + 1) % 8) === 0) { readout(); drawChart(); renderGuide(); }
+  requestAnimationFrame(loop);
+}
+function renderSimControls() {
+  const Tb = TABS[U.tab];
+  document.querySelectorAll('#simtabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === U.tab));
+  $('m0').textContent = TX(Tb.modes[0]); $('m1').textContent = TX(Tb.modes[1]);
+  $('m0').setAttribute('aria-pressed', U.mode[U.tab] === 0); $('m1').setAttribute('aria-pressed', U.mode[U.tab] === 1);
+  const box_ = $('params'); box_.innerHTML = '';
+  for (const p of Tb.params) {
+    if (p.only != null && p.only !== U.mode[U.tab]) continue;
+    const wr = document.createElement('span'); wr.className = 'ctl'; const id = 'p_' + p.id;
+    wr.innerHTML = `<label for="${id}">${esc(TX(p.l))}</label><input type="range" id="${id}" min="${p.min}" max="${p.max}" step="${p.step || 1}" value="${U.P[U.tab][p.id]}"><output for="${id}">${U.P[U.tab][p.id]}</output>`;
+    const inp = wr.querySelector('input'), out = wr.querySelector('output');
+    inp.addEventListener('input', () => out.textContent = inp.value);
+    inp.addEventListener('change', () => { U.P[U.tab][p.id] = +inp.value; setRunning(false); newSim(true); drawAll(); renderGuide(); });
+    box_.append(wr);
+  }
+  if (Tb.toggle) {
+    const b = document.createElement('button'); b.className = 'btn'; b.setAttribute('aria-pressed', U.slow);
+    b.textContent = U.slow ? T('Ensamble lenta: sí', 'Slow Assembly: on') : T('Ensamble lenta: no', 'Slow Assembly: off');
+    if (U.slow) { b.style.background = '#E0000D'; b.style.color = '#fff'; b.style.borderColor = '#E0000D'; }
+    b.addEventListener('click', () => { U.slow = !U.slow; U.sim.slow = U.slow; U.sim._label = runLabel(); renderSimControls(); drawAll(); });
+    box_.append(b);
+  }
+  $('steplab').textContent = U.tab === 'heijunka' ? T('+1 pitch', '+1 pitch') : T('+1 día', '+1 day');
+}
+
+// ======================= SCREENS =======================
+function header() {
+  $('t_k').textContent = T('LEAN SCHEDULING EN ETO · PRÁCTICA POR EQUIPOS', 'LEAN SCHEDULING IN ETO · TEAM PRACTICE');
+  $('t_title').textContent = T('Reto Lean Scheduling: CONWIP, POLCA y Heijunka + kanban', 'Lean Scheduling Challenge: CONWIP, POLCA and Heijunka + kanban');
+  $('newbtn').textContent = T('Nueva práctica', 'New practice'); $('glossbtn').textContent = T('Glosario', 'Glossary'); $('aboutbtn').textContent = T('Acerca de', 'About'); $('helpbtn').textContent = T('Ayuda', 'Help');
+  $('helpbtn').classList.toggle('hidden', !(S.started && !S.finished));
+  $('l_es').setAttribute('aria-pressed', LANG === 'es'); $('l_en').setAttribute('aria-pressed', LANG === 'en');
+  const tc = $('teamchip');
+  if (S.started) { tc.classList.remove('hidden'); tc.textContent = `${S.team} · ${T('Partida', 'Game')} ${seedCode(S.seed || 0)}`; } else tc.classList.add('hidden');
+  updateTimer(); setHH();
+}
+function setHH() { const t = document.querySelector('.top'); if (t) document.documentElement.style.setProperty('--hh', t.offsetHeight + 'px'); }
+window.addEventListener('resize', setHH);
+function fmtT(ms) { const s = Math.max(0, Math.floor(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+function updateTimer() {
+  const el = $('timer'); if (!S.started) { el.classList.add('hidden'); return; }
+  el.classList.remove('hidden'); const end = S.finished || Date.now(), used = end - S.started;
+  el.textContent = T('Tiempo: ', 'Time: ') + fmtT(used) + ' / 60:00'; el.className = 'chip' + (used > 3600000 ? ' red' : '');
+}
+setInterval(updateTimer, 1000);
+function footHTML() { return `<div class="foot"><span>© 2027 Jesús Vázquez Hernández, Ph.D. ${T('Todos los derechos reservados', 'All rights reserved')} · Confidential and Proprietary · <a href="${LINKEDIN}" target="_blank" rel="noopener">linkedin.com/in/jvazquezh</a> · <a href="#" class="aboutlink">${T('Aviso de derechos', 'Rights notice')}</a></span><span>${T('Curso Lean Tools · ABB MTY 1.0 · Datos ilustrativos', 'Lean Tools course · ABB MTY 1.0 · Illustrative data')}</span></div>`; }
+function refsHTML() {
+  return `<div class="refs">
+  <p>Anderson, L. W., &amp; Krathwohl, D. R. (Eds.). (2001). <i>A taxonomy for learning, teaching, and assessing: A revision of Bloom's taxonomy of educational objectives</i>. Longman.</p>
+  <p>Riezebos, J. (2010). Design of POLCA material control systems. <i>International Journal of Production Research, 48</i>(5), 1455–1477. https://doi.org/10.1080/00207540802570677</p>
+  <p>Smalley, A. (2004). <i>Creating level pull: A lean production-system improvement guide for production-control, operations, and engineering professionals</i>. Lean Enterprise Institute.</p>
+  <p>Spearman, M. L., Woodruff, D. L., &amp; Hopp, W. J. (1990). CONWIP: A pull alternative to kanban. <i>International Journal of Production Research, 28</i>(5), 879–894. https://doi.org/10.1080/00207549008942761</p>
+  <p>Suri, R. (1998). <i>Quick response manufacturing: A companywide approach to reducing lead times</i>. Productivity Press.</p>
+  <p>Thürer, M., Stevenson, M., &amp; Protzman, C. W. (2016). <i>Card-based control systems for a lean work design: The fundamentals of kanban, ConWIP, POLCA, and COBACABANA</i>. CRC Press. https://doi.org/10.1201/9781315367484</p></div>`;
+}
+function render() {
+  header();
+  if (!S.started) return renderHome();
+  if (S.finished) return renderResults();
+  renderPlay();
+}
+function renderHome() {
+  CV = null;
+  const rows = [1, 2, 3, 4, 5].map(l => `<tr><td><b>${l}. ${esc(TX(LV[l]))}</b></td><td>${esc(TX(LVV[l]))}</td><td>${[0, 2, 3, 5, 7, 8][l]}</td></tr>`).join('') + `<tr><td><b>6. ${esc(TX(LV[6]))}</b></td><td>${esc(TX(LVV[6]))}</td><td>25 ${T('(reto integrador)', '(integrative challenge)')}</td></tr>`;
+  $('screen').innerHTML = `
+  <h1>${T('Misión: sincronizar el flujo de MTY 1.0', 'Mission: synchronize the flow of MTY 1.0')}</h1>
+  <p class="muted" style="max-width:980px">${T('En equipos de dos personas resolverán 18 retos con el simulador: cinco de CONWIP, cinco de POLCA, cinco de Heijunka + kanban y tres de un reto integrador. Los retos suben de nivel según la taxonomía de Bloom; cada uno se califica en automático y al final se genera el reporte PDF del equipo.', 'In teams of two you will solve 18 challenges with the simulator: five on CONWIP, five on POLCA, five on Heijunka + kanban and three in an integrative challenge. Challenges climb Bloom\'s taxonomy; each one is graded automatically and a team PDF report is produced at the end.')}</p>
+  <div class="homegrid">
+    <div class="card">
+      <h2>${T('Cómo funciona', 'How it works')}</h2>
+      <ol class="steps">
+        <li>${T('Lean el contexto y la instrucción del reto.', 'Read the challenge context and instruction.')}</li>
+        <li>${T('Si el reto lo pide, presionen <b>Cargar escenario</b>: el simulador se configura solo y se detiene en el punto de lectura.', 'If the challenge asks, press <b>Load scenario</b>: the simulator sets itself up and stops at the reading point.')}</li>
+        <li>${T('Reproduzcan, lean la franja de resultados y respondan.', 'Play, read the result bar and answer.')}</li>
+        <li>${T('Tienen <b>2 intentos</b>: el primero vale 100 % y el segundo 50 %. La <b>pista</b> resta 20 % del reto.', 'You have <b>2 attempts</b>: the first is worth 100% and the second 50%. The <b>hint</b> costs 20% of the challenge.')}</li>
+        <li>${T('Los retos se desbloquean en orden. Tiempo sugerido: 13 minutos por ronda (60 minutos en total).', 'Challenges unlock in order. Suggested time: 13 minutes per round (60 minutes in total).')}</li>
+      </ol>
+      <h3>${T('Escalera de Bloom y puntos por modelo', 'Bloom ladder and points per model')}</h3>
+      <table><thead><tr><th>${T('Nivel', 'Level')}</th><th>${T('Qué hacen', 'What you do')}</th><th>${T('Puntos', 'Points')}</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="muted" style="font-size:13px">${T('Cada modelo vale 25 puntos y el reto integrador 25: total 100. Escala: 90–100 Sobresaliente · 80–89 Notable · 70–79 Aprobado · menos de 70 No aprobado. Calificación aprobatoria: 70.', 'Each model is worth 25 points and the integrative challenge 25: total 100. Scale: 90–100 Outstanding · 80–89 Very good · 70–79 Pass · below 70 Not passed. Passing score: 70.')}</p>
+    </div>
+    <div class="card">
+      <h2>${T('Registro del equipo', 'Team registration')}</h2>
+      <div class="field"><label for="f_team">${T('Nombre del equipo', 'Team name')}</label><input id="f_team" maxlength="40" value="${esc(S.team)}"></div>
+      <div class="field"><label for="f_m1">${T('Integrante 1', 'Member 1')}</label><input id="f_m1" maxlength="60" value="${esc(S.m1)}"></div>
+      <div class="field"><label for="f_m2">${T('Integrante 2', 'Member 2')}</label><input id="f_m2" maxlength="60" value="${esc(S.m2)}"></div>
+      <div class="field"><label for="f_area">${T('Área', 'Area')}</label><select id="f_area">${['Switchboards', 'Fabricación', 'ELDS', T('Otra', 'Other')].map(a => `<option ${a === S.area ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
+      <p class="muted" style="font-size:13px">${T('Al iniciar se genera una partida aleatoria: los datos de algunos retos y el orden de las opciones cambian en cada sesión, así que cada equipo resuelve los suyos.', 'Starting creates a random game: some challenge data and the order of options change every session, so each team solves its own.')}</p>
+      <button class="btn primary" id="startbtn" style="width:100%;min-height:48px">${T('Iniciar misión', 'Start mission')}</button>
+      <p id="formerr" style="color:#E0000D;font-weight:700"></p>
+    </div>
+  </div>
+  <div class="homegrid">
+    <div class="card">
+      <h2>${T('Antes de empezar (si es su primera vez)', 'Before you start (if this is your first time)')}</h2>
+      <ol class="steps">
+        <li>${T('Usen una computadora por equipo con Chrome o Edge. Una persona opera el simulador y la otra lee los retos; cambien de rol en cada ronda.', 'Use one computer per team with Chrome or Edge. One person runs the simulator and the other reads the challenges; swap roles each round.')}</li>
+        <li>${T('Si pueden, maximicen la ventana del navegador (tecla F11) para ver todo.', 'If you can, maximize the browser window (F11 key) to see everything.')}</li>
+        <li>${T('Al iniciar verán un <b>recorrido de 1 minuto</b> que señala cada zona de la pantalla. Pueden repetirlo con el botón <b>Ayuda</b>.', 'When you start you will see a <b>1-minute tour</b> that points out each screen area. Replay it with the <b>Help</b> button.')}</li>
+        <li>${T('Sigan siempre la <b>barra de instrucciones</b> de arriba: dice qué hacer «Ahora» y «Cómo», y el control que deben usar parpadea en rojo.', 'Always follow the <b>instruction bar</b> at the top: it says what to do "Now" and "How", and the control to use blinks in red.')}</li>
+        <li>${T('¿Un término no les queda claro? Abran <b>Glosario</b>. Cada partida genera datos distintos, así que resuelvan sus propios retos.', 'Unclear term? Open <b>Glossary</b>. Each game generates different data, so solve your own challenges.')}</li>
+      </ol>
+    </div>
+    <div class="card"><h2>${T('Autor y derechos', 'Author and rights')}</h2>${authorHTML()}</div>
+  </div>${footHTML()}`;
+  $('startbtn').addEventListener('click', () => {
+    const t = $('f_team').value.trim(), a = $('f_m1').value.trim(), b = $('f_m2').value.trim();
+    if (!t || !a || !b) { $('formerr').textContent = T('Escriban el nombre del equipo y de los dos integrantes.', 'Enter the team name and both members.'); return; }
+    S.team = t; S.m1 = a; S.m2 = b; S.area = $('f_area').value; S.started = Date.now(); S.idx = 0; S.ans = {}; S.seed = newSeed(); save(); V = variant(S.seed); render();
+  });
+}
+function mapHTML() {
+  return `<div class="card map"><h2 style="font-size:16px;margin-bottom:4px">${T('Mapa de la misión', 'Mission map')}</h2>` + ROUNDS.map(r => {
+    const list = CH.map((c, i) => [c, i]).filter(([c]) => c.round === r);
+    return `<div class="maprow"><span class="lab">${esc(TX(ROUND[r]))}</span>` + list.map(([c, i]) => {
+      const a = S.ans[c.id]; let cls = '';
+      if (i === S.idx && !(a && a.done)) cls = 'cur'; else if (a && a.done) cls = a.pts >= c.pts * 0.99 ? 'ok' : a.pts > 0 ? 'part' : 'bad';
+      return `<span class="dot ${cls}" title="${esc(TX(LV[c.lv]))} · ${c.pts} pts">${c.lv}</span>`;
+    }).join('') + '</div>';
+  }).join('') + `<p class="muted" style="font-size:12px;margin:6px 0 0">${T('Número = nivel de Bloom · verde: completo · ámbar: parcial · gris: sin puntos', 'Number = Bloom level · green: full · amber: partial · grey: no points')}</p></div>`;
+}
+function renderPlay() {
+  const keep = CV && document.body.contains(CV);
+  if (!keep) {
+    $('screen').innerHTML = `<div class="guide" id="guide" aria-live="polite"></div><div class="play">
+      <div>
+        <div class="tabs" id="simtabs">${['conwip', 'polca', 'heijunka'].map(k => `<button data-tab="${k}" aria-selected="false">${esc(TX(ROUND[k]))}</button>`).join('')}</div>
+        <div class="bar" role="toolbar" id="simbar">
+          <div class="seg"><button id="m0"></button><button id="m1"></button></div>
+          <div id="params" style="display:contents"></div>
+          <span class="sp"></span>
+          <button class="btn primary" id="play"><svg viewBox="0 0 16 16" aria-hidden="true"></svg><span></span></button>
+          <button class="btn" id="step"><span id="steplab"></span></button>
+          <button class="btn" id="reset"></button>
+          <select class="sm" id="speed" aria-label="Velocidad">${[1, 2, 4, 8].map(x => `<option value="${x}" ${x === U.speed ? 'selected' : ''}>${x}×</option>`).join('')}</select>
+          <button class="btn" id="fs"></button>
+        </div>
+        <div class="stage" id="stage"><canvas id="cv" width="1920" height="1080" role="img"></canvas></div>
+        <div class="readout" id="readout" aria-live="polite"></div>
+        <div class="card chartcard" id="runlog"></div>
+        <div class="card chartcard"><b id="ctitle" style="font-size:14px"></b><div class="legend"><span><i style="background:#E0000D"></i><span id="lcur"></span></span><span><i style="background:#9E9E9E"></i><span id="lprev"></span></span></div><canvas id="chart" width="1200" height="300"></canvas></div>
+      </div>
+      <div><div id="mapbox"></div><div class="card chal" id="chal"></div></div>
+    </div>${footHTML()}`;
+    CV = $('cv'); g = CV.getContext('2d'); CHC = $('chart'); cg = CHC.getContext('2d');
+    document.querySelectorAll('#simtabs button').forEach(b => b.addEventListener('click', () => { U.tab = b.dataset.tab; manualChange(); setRunning(false); U.prev = null; newSim(false); renderSimControls(); drawAll(); }));
+    $('m0').addEventListener('click', () => { if (U.mode[U.tab] !== 0) { U.mode[U.tab] = 0; manualChange(); setRunning(false); newSim(true); renderSimControls(); drawAll(); } });
+    $('m1').addEventListener('click', () => { if (U.mode[U.tab] !== 1) { U.mode[U.tab] = 1; manualChange(); setRunning(false); newSim(true); renderSimControls(); drawAll(); } });
+    $('play').addEventListener('click', () => { if (U.stopHit) { U.stop = 0; U.scenLabel = ''; U.stopHit = false; } setRunning(!U.running); });
+    $('step').addEventListener('click', () => { setRunning(false); const n = Math.round(TABS[U.tab].step * FPS); for (let i = 0; i < n; i++) if (!stepOnce()) break; drawAll(); });
+    $('reset').addEventListener('click', () => { setRunning(false); newSim(true); drawAll(); });
+    $('speed').addEventListener('change', e => { U.speed = +e.target.value; renderGuide(); });
+    $('chal').addEventListener('change', () => renderGuide()); $('chal').addEventListener('input', () => renderGuide());
+    $('fs').addEventListener('click', () => { const s = $('stage'); if (document.fullscreenElement) document.exitFullscreen(); else if (s.requestFullscreen) s.requestFullscreen(); });
+    if (!U.sim) newSim(false);
+    if (!rafOn) { rafOn = true; U.last = performance.now(); requestAnimationFrame(loop); }
+  }
+  $('reset').textContent = T('Reiniciar', 'Reset'); $('fs').textContent = T('Pantalla completa', 'Full screen');
+  $('cv').setAttribute('aria-label', T('Animación del flujo de órdenes y tarjetas', 'Animation of the order and card flow'));
+  setRunning(U.running); renderSimControls(); drawAll();
+  $('mapbox').innerHTML = mapHTML(); renderChallenge(); renderRunLog();
+  if (!S.tourDone && tourI < 0) setTimeout(startTour, 400);
+}
+function scenLabelOf(c) { return `${c.id}`; }
+function renderChallenge() {
+  const c = CH[S.idx], a = ansOf(c), el = $('chal');
+  if (needIntro()) { el.innerHTML = roundIntroHTML(); $('roundbtn').addEventListener('click', () => { S.seen = S.seen || {}; S.seen[c.round] = true; save(); renderChallenge(); }); renderGuide(true); return; }
+  const nTry = a.tries.length, done = a.done;
+  let ansHTML = '';
+  if (c.type === 'mc') {
+    const last = a.tries[nTry - 1];
+    ansHTML = `<div class="opts" role="radiogroup">` + permFor(c.id, c.opts.length).map((i, pos) => { const o = c.opts[i];
+      let cls = ''; if (done && i === c.correct) cls = 'right'; else if (last && !last.ok && last.resp === i) cls = 'wrong';
+      return `<label class="opt ${cls}"><input type="radio" name="mc" value="${i}" ${done ? 'disabled' : ''} ${last && last.resp === i && !done ? '' : ''}><span>${String.fromCharCode(65 + pos)}. ${esc(TX(o))}</span></label>`;
+    }).join('') + '</div>';
+  } else if (c.type === 'num') {
+    ansHTML = `<div class="num"><label for="numin" class="hidden">${T('Respuesta', 'Answer')}</label><input id="numin" inputmode="decimal" ${done ? 'disabled' : ''} placeholder="0" value="${done && a.tries.length ? esc(a.tries[a.tries.length - 1].resp) : ''}"><span class="muted">${esc(TX(c.unit))}</span></div>`;
+  } else if (c.type === 'design') {
+    const r = (a.tries[nTry - 1] || {}).resp || {};
+    ansHTML = `<div class="num" style="flex-wrap:wrap">` + c.fields.map(f => `<label for="d_${f.id}" style="font-weight:700;font-size:14px">${esc(TX(f.label))}</label><input id="d_${f.id}" type="number" min="${f.min}" max="${f.max}" value="${r[f.id] != null ? r[f.id] : ''}" style="width:90px" ${done ? 'disabled' : ''}>`).join('') +
+      `<button class="btn" id="testbtn">${T('Probar mi diseño en el simulador', 'Test my design in the simulator')}</button></div>`;
+  } else if (c.type === 'match') {
+    const r = (a.tries[nTry - 1] || {}).resp || [];
+    ansHTML = permFor(c.id, c.items.length).map(i => [c.items[i], i]).map(([it, i], pos) => `<div class="matchrow"><label for="mt_${i}">${pos + 1}. ${esc(TX(it))}</label><select id="mt_${i}" ${done ? 'disabled' : ''}><option value="">${T('Elijan…', 'Choose…')}</option>${MATCH_OPTS.map((o, j) => `<option value="${j}" ${r[i] === j ? 'selected' : ''}>${esc(TX(o))}</option>`).join('')}</select></div>`).join('');
+  }
+  let fb = '';
+  if (nTry && !done) {
+    const t = a.tries[nTry - 1];
+    fb = `<div class="fb no"><b>${T('Todavía no.', 'Not yet.')}</b> ${t.detail ? esc(t.detail) + ' ' : ''}${T('Les queda un intento, que vale 50 %.', 'You have one attempt left, worth 50%.')}</div>`;
+  }
+  if (done) {
+    const t = a.tries[nTry - 1], full = a.pts >= c.pts * 0.99;
+    let correctTxt = '';
+    if (c.type === 'num') correctTxt = T(`Respuesta esperada: ${c.tol ? f1(c.answer(V)) : c.answer(V)} ${TX(c.unit)}. `, `Expected answer: ${c.tol ? f1(c.answer(V)) : c.answer(V)} ${TX(c.unit)}. `);
+    if (c.type === 'match') correctTxt = T('Respuesta esperada: ', 'Expected answer: ') + permFor(c.id, c.items.length).map((i, pos) => `${pos + 1} → ${TX(MATCH_OPTS[c.key[i]])}`).join(' · ') + '. ';
+    fb = `<div class="fb ${full ? 'ok' : a.pts > 0 ? 'end' : 'no'}"><b>${full ? T('¡Correcto!', 'Correct!') : a.pts > 0 ? T('Resuelto con puntos parciales.', 'Solved with partial points.') : T('Sin puntos en este reto.', 'No points on this challenge.')}</b> ${T('Puntos', 'Points')}: <b>${f1(a.pts)} / ${c.pts}</b>${a.hint ? T(' (usaron pista)', ' (hint used)') : ''}.<br>${t && t.detail ? esc(t.detail) + '<br>' : ''}${esc(correctTxt)}${md(c.explain(V))}</div>`;
+  }
+  const scen = c.scen ? `<div class="scen"><span>${T('Este reto usa un escenario del simulador.', 'This challenge uses a simulator scenario.')}</span><button class="btn dark" id="scenbtn">${T('Cargar escenario', 'Load scenario')}</button></div>` : '';
+  el.innerHTML = `<div class="badges"><span class="bdg">${esc(TX(ROUND[c.round]))} · ${T('Reto', 'Challenge')} ${S.idx + 1}/${CH.length}</span><span class="bdg lv">${T('Nivel', 'Level')} ${c.lv} · ${esc(TX(LV[c.lv]))}</span><span class="bdg pt">${c.pts} pts</span></div>
+    <h2>${esc(TX(c.title))}</h2><p class="ctx">${md(c.ctx(V))}</p><p class="task"><b>${md(c.task(V))}</b></p>${scen}<div id="answer">${ansHTML}</div>
+    ${a.hint ? `<div class="hint"><b>${T('Pista:', 'Hint:')}</b> ${md(c.hint(V))}</div>` : ''}
+    <div class="actions">${done ? `<button class="btn primary" id="nextbtn">${S.idx + 1 < CH.length ? T('Siguiente reto', 'Next challenge') : T('Ver resultados', 'See results')}</button>` :
+      `${a.hint ? '' : `<button class="btn" id="hintbtn">${T('Ver pista (−20 %)', 'Show hint (−20%)')}</button>`}<button class="btn primary" id="sendbtn">${T('Enviar respuesta', 'Submit answer')} (${T('intento', 'attempt')} ${nTry + 1}/2)</button>`}</div>${fb}`;
+  if (c.scen && $('scenbtn')) $('scenbtn').addEventListener('click', () => loadScenario(c.scen(V), c.id, c.id, false));
+  if ($('testbtn')) $('testbtn').addEventListener('click', () => { const r = readDesign(c); if (r) loadScenario(c.test(r), c.id + ' · ' + T('su diseño', 'your design'), c.id, true); });
+  if ($('hintbtn')) $('hintbtn').addEventListener('click', () => { a.hint = true; save(); renderChallenge(); });
+  if ($('sendbtn')) $('sendbtn').addEventListener('click', () => submit(c));
+  renderGuide(true);
+  if ($('nextbtn')) $('nextbtn').addEventListener('click', () => { S.idx++; if (S.idx >= CH.length) { S.idx = CH.length - 1; S.finished = Date.now(); } save(); render(); renderRunLog(); window.scrollTo({top: 0, behavior: 'smooth'}); });
+}
+function readDesign(c) {
+  const r = {}; for (const f of c.fields) { const v = parseInt($('d_' + f.id).value, 10); if (!(v >= f.min && v <= f.max)) { alertMsg(T(`Escriban un valor entre ${f.min} y ${f.max} en «${TX(f.label)}».`, `Enter a value between ${f.min} and ${f.max} in "${TX(f.label)}".`)); return null; } r[f.id] = v; } return r;
+}
+function alertMsg(m) { const el = $('chal'); let d = el.querySelector('.fb.tmp'); if (!d) { d = document.createElement('div'); d.className = 'fb no tmp'; el.append(d); } d.textContent = m; }
+function submit(c) {
+  const a = ansOf(c); let t = null;
+  if (c.type === 'mc') { const s = document.querySelector('input[name=mc]:checked'); if (!s) return alertMsg(T('Elijan una opción.', 'Choose an option.')); const r = +s.value; t = {resp: r, ok: r === c.correct}; }
+  else if (c.type === 'num') { const raw = $('numin').value.replace(',', '.').trim(); const r = parseFloat(raw); if (!isFinite(r)) return alertMsg(T('Escriban un número.', 'Enter a number.')); const exp = c.answer(V); t = {resp: r, ok: Math.abs(r - exp) <= c.tol + 1e-9}; }
+  else if (c.type === 'design') { const r = readDesign(c); if (!r) return; const ck = c.check(r); t = {resp: r, ok: ck.frac >= 1, frac: ck.frac, detail: ck.detail}; }
+  else if (c.type === 'match') { const r = c.items.map((_, i) => $('mt_' + i).value === '' ? null : +$('mt_' + i).value); if (r.some(x => x == null)) return alertMsg(T('Elijan un modelo para cada caso.', 'Choose a model for each case.')); const n = r.filter((x, i) => x === c.key[i]).length; t = {resp: r, ok: n === c.items.length, frac: n / c.items.length, detail: T(`${n} de ${c.items.length} casos correctos.`, `${n} of ${c.items.length} cases correct.`)}; }
+  a.tries.push(t);
+  if (t.ok || a.tries.length >= 2) { a.done = true; a.pts = finalPts(c, a); }
+  save(); $('mapbox').innerHTML = mapHTML(); renderChallenge(); renderGuide(true);
+}
+function barsHTML(rows) { return `<div class="bars">` + rows.map(([lab, p, m]) => { const pc = m ? p / m * 100 : 0, col = pc >= 70 ? '#2F7D32' : pc >= 50 ? '#F2A900' : '#E0000D'; return `<div class="row"><span>${esc(lab)}</span><div class="tr"><div class="fl" style="width:${pc.toFixed(1)}%;background:${col}"></div></div><b>${f1(p)}/${m}</b></div>`; }).join('') + '</div>'; }
+function recos(t) {
+  const out = [], LVT = {1: T('Repasar los conceptos clave: qué limita cada tarjeta, cuándo regresa y qué indica.', 'Review the key concepts: what each card limits, when it returns and what it signals.'), 2: T('Practicar la predicción: anotar qué esperan antes de correr el simulador y compararlo.', 'Practice prediction: write down what you expect before running the simulator and compare.'), 3: T('Practicar la lectura de indicadores: tiempo de flujo, fila máxima, faltantes e inventario.', 'Practice reading indicators: flow time, maximum queue, stockouts and inventory.'), 4: T('Relacionar parámetros con resultados (Ley de Little, tarjetas por lazo, inventario inicial).', 'Relate parameters to results (Little\'s Law, cards per loop, starting inventory).'), 5: T('Decidir con criterios explícitos: metas de tiempo de flujo, salida e inventario.', 'Decide with explicit criteria: flow time, output and inventory targets.'), 6: T('Diseñar configuraciones y probarlas contra metas antes de proponerlas en planta.', 'Design configurations and test them against targets before proposing them on the floor.')};
+  for (let l = 1; l <= 6; l++) { const [p, m] = t.byLv[l] || [0, 1]; if (p / m < 0.7) out.push(`<b>${TX(LV[l])}</b>: ${LVT[l]}`); }
+  for (const r of ROUNDS) { const [p, m] = t.byRound[r]; if (p / m < 0.7) out.push(`<b>${TX(ROUND[r])}</b>: ${T('repetir la ronda en el simulador libre con el instructor.', 'repeat the round in free simulator mode with the instructor.')}`); }
+  if (!out.length) out.push(T('Desempeño sólido en todos los niveles. Siguiente paso: aplicar el modelo elegido a una familia real con datos de la planta.', 'Solid performance at every level. Next step: apply the chosen model to a real family with plant data.'));
+  return out;
+}
+function detailRows() {
+  return CH.map((c, i) => { const a = S.ans[c.id] || {tries: [], hint: false, pts: 0};
+    return `<tr><td>${i + 1}. ${esc(TX(ROUND[c.round]))} · ${esc(TX(c.title))}</td><td>${c.lv}. ${esc(TX(LV[c.lv]))}</td><td>${a.tries.length}</td><td>${a.hint ? T('Sí', 'Yes') : T('No', 'No')}</td><td><b>${f1(a.pts || 0)}</b> / ${c.pts}</td></tr>`; }).join('');
+}
+function renderResults() {
+  CV = null;
+  const t = totals(), b = band(t.tot), pass = t.tot >= 70;
+  $('screen').innerHTML = `<h1>${T('Resultados del equipo', 'Team results')}: ${esc(S.team)}</h1>
+  <p class="muted">${esc(S.m1)} · ${esc(S.m2)} · ${esc(S.area)} · ${T('Duración', 'Duration')}: ${fmtT(S.finished - S.started)} · ${T('Partida', 'Game')} ${seedCode(S.seed || 0)}</p>
+  <div class="res-top">
+    <div class="card score"><div class="n" style="color:${b.c}">${t.tot}</div><div class="muted">${T('de 100 puntos', 'out of 100 points')}</div><div class="band" style="color:${b.c}">${b.t}</div><div style="margin-top:6px;font-weight:700">${pass ? T('Aprobado (mínimo 70)', 'Passed (minimum 70)') : T('No aprobado (mínimo 70)', 'Not passed (minimum 70)')}</div></div>
+    <div class="card"><h2>${T('Por modelo', 'By model')}</h2>${barsHTML(ROUNDS.map(r => [TX(ROUND[r]), t.byRound[r][0], t.byRound[r][1]]))}
+      <h2 style="margin-top:14px">${T('Por nivel de Bloom', 'By Bloom level')}</h2>${barsHTML([1, 2, 3, 4, 5, 6].map(l => [`${l}. ${TX(LV[l])}`, t.byLv[l][0], t.byLv[l][1]]))}</div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>${T('Recomendaciones', 'Recommendations')}</h2><ul class="steps">${recos(t).map(x => `<li>${x}</li>`).join('')}</ul>
+    <div class="actions" style="margin-top:12px"><button class="btn primary" id="pdfbtn">${T('Generar reporte PDF', 'Create PDF report')}</button><button class="btn" id="reviewbtn">${T('Ver detalle de retos', 'See challenge detail')}</button></div>
+    <p class="muted" style="font-size:13px">${T('En la ventana de impresión elijan «Guardar como PDF».', 'In the print window choose "Save as PDF".')}</p></div>
+  <div class="card hidden" id="detail" style="margin-top:14px"><h2>${T('Detalle de retos', 'Challenge detail')}</h2><table><thead><tr><th>${T('Reto', 'Challenge')}</th><th>${T('Nivel de Bloom', 'Bloom level')}</th><th>${T('Intentos', 'Attempts')}</th><th>${T('Pista', 'Hint')}</th><th>${T('Puntos', 'Points')}</th></tr></thead><tbody>${detailRows()}</tbody></table></div>
+  ${footHTML()}`;
+  $('pdfbtn').addEventListener('click', printReport);
+  $('reviewbtn').addEventListener('click', () => $('detail').classList.toggle('hidden'));
+}
+function printReport() {
+  const t = totals(), b = band(t.tot), d = new Date(S.started);
+  const foot = `<div class="rp-f">${esc(disclaimerText())}<br>Jesús Vázquez Hernández, Ph.D. · ${esc(credsText())} · ${LINKEDIN}</div>`;
+  $('report').innerHTML = `
+  <div class="rp-page">
+    <div class="rp-h"><div class="k">${T('LEAN SCHEDULING EN ETO · REPORTE DE PRÁCTICA', 'LEAN SCHEDULING IN ETO · PRACTICE REPORT')}</div><h1>${T('Reto Lean Scheduling: CONWIP, POLCA y Heijunka + kanban', 'Lean Scheduling Challenge: CONWIP, POLCA and Heijunka + kanban')}</h1></div>
+    <table><tbody>
+      <tr><th style="width:150px">${T('Equipo', 'Team')}</th><td>${esc(S.team)}</td><th style="width:130px">${T('Área', 'Area')}</th><td>${esc(S.area)}</td></tr>
+      <tr><th>${T('Integrantes', 'Members')}</th><td>${esc(S.m1)} · ${esc(S.m2)}</td><th>${T('Fecha', 'Date')}</th><td>${d.toLocaleDateString(LANG === 'es' ? 'es-MX' : 'en-US')} · ${d.toLocaleTimeString(LANG === 'es' ? 'es-MX' : 'en-US', {hour: '2-digit', minute: '2-digit'})}</td></tr>
+      <tr><th>${T('Duración', 'Duration')}</th><td>${fmtT(S.finished - S.started)} (${T('sugerido 60:00', 'suggested 60:00')})</td><th>${T('Partida', 'Game')}</th><td>${seedCode(S.seed || 0)} · ${CH.length} ${T('retos', 'challenges')}</td></tr>
+    </tbody></table>
+    <div class="rp-grid" style="margin-top:12px">
+      <div class="rp-score"><div class="n" style="color:${b.c}">${t.tot}</div><div>${T('de 100', 'out of 100')}</div><div style="font-weight:800;color:${b.c};margin-top:4px">${b.t}</div><div style="font-size:9pt;margin-top:4px">${t.tot >= 70 ? T('Aprobado', 'Passed') : T('No aprobado', 'Not passed')} · ${T('mínimo 70', 'minimum 70')}</div></div>
+      <div><b>${T('Por modelo', 'By model')}</b>${barsHTML(ROUNDS.map(r => [TX(ROUND[r]), t.byRound[r][0], t.byRound[r][1]]))}<b>${T('Por nivel de Bloom', 'By Bloom level')}</b>${barsHTML([1, 2, 3, 4, 5, 6].map(l => [`${l}. ${TX(LV[l])}`, t.byLv[l][0], t.byLv[l][1]]))}</div>
+    </div>
+    <p style="font-size:9pt;color:#3C3C3C">${T('Escala: 90–100 Sobresaliente · 80–89 Notable · 70–79 Aprobado · menos de 70 No aprobado. Primer intento 100 %, segundo 50 %; la pista resta 20 % del reto.', 'Scale: 90–100 Outstanding · 80–89 Very good · 70–79 Pass · below 70 Not passed. First attempt 100%, second 50%; the hint costs 20% of the challenge.')}</p>
+    <b>${T('Recomendaciones', 'Recommendations')}</b><ul style="margin:4px 0 0;padding-left:18px;font-size:10pt">${recos(t).map(x => `<li>${x}</li>`).join('')}</ul>
+    ${foot}
+  </div>
+  <div class="rp-page">
+    <div class="rp-h"><div class="k">${esc(S.team)} · ${T('DETALLE DE RETOS', 'CHALLENGE DETAIL')}</div></div>
+    <table><thead><tr><th>${T('Reto', 'Challenge')}</th><th>${T('Nivel de Bloom', 'Bloom level')}</th><th>${T('Intentos', 'Attempts')}</th><th>${T('Pista', 'Hint')}</th><th>${T('Puntos', 'Points')}</th></tr></thead><tbody>${detailRows()}</tbody></table>
+    <h3 style="font-size:11pt">${T('Referencias', 'References')}</h3>${refsHTML()}
+    <div class="rp-f">© 2027 Jesús Vázquez Hernández, Ph.D. ${T('Todos los derechos reservados', 'All rights reserved')} · ${LINKEDIN}</div>
+  </div>`;
+  setTimeout(() => window.print(), 50);
+}
+
+// ======================= v2: STEPS, MISSION THREAD, TOUR, GLOSSARY =======================
+const ST = (k, es, en) => ({k, t: {es, en}});
+const S_READ = ST('read', 'Lean el contexto y la pregunta', 'Read the context and the question');
+const S_SCEN = ST('scen', 'Presionen «Cargar escenario»', 'Press "Load scenario"');
+const S_SPEED = ST('speed', 'Pongan la velocidad en 4× u 8×', 'Set speed to 4× or 8×');
+const S_RUN = ST('run', 'Presionen Reproducir y esperen a que se detenga solo', 'Press Play and wait until it stops by itself');
+const S_SUB = ST('submit', 'Envíen su respuesta', 'Submit your answer');
+const S_REV = ST('review', 'Lean la explicación y pasen al siguiente reto', 'Read the explanation and go to the next challenge');
+const STEPS = {
+  C1: [S_READ, ST('pick', 'Elijan una opción', 'Choose an option'), S_SUB, S_REV],
+  C2: [S_READ, ST('pick', 'Elijan su predicción (todavía no envíen)', 'Choose your prediction (do not submit yet)'), S_SCEN, S_SPEED, S_RUN, ST('submit', 'Comparen con su predicción y envíen', 'Compare with your prediction and submit'), S_REV],
+  C3: [S_READ, S_SCEN, S_SPEED, S_RUN, ST('pick', 'Lean el tiempo de flujo en la franja negra y escríbanlo', 'Read the flow time in the black bar and type it'), S_SUB, S_REV],
+  C4: [S_READ, ST('pick', 'Calculen con la Ley de Little y escriban el número', 'Calculate with Little\'s Law and type the number'), ST('scen', 'Carguen el escenario para comprobar', 'Load the scenario to check'), ST('runchg', 'Cambien «Tarjetas» a su resultado y reproduzcan hasta que se detenga', 'Set "Cards" to your result and play until it stops'), S_SUB, S_REV],
+  C5: [S_READ, S_SCEN, S_SPEED, ST('runs:cards=2', 'Pongan 2 tarjetas y reproduzcan hasta que se detenga', 'Set 2 cards and play until it stops'), ST('runs:cards=4', 'Pongan 4 tarjetas y reproduzcan hasta que se detenga', 'Set 4 cards and play until it stops'), ST('runs:cards=8', 'Pongan 8 tarjetas y reproduzcan hasta que se detenga', 'Set 8 cards and play until it stops'), ST('pick', 'Comparen tiempo de flujo y salida, y elijan', 'Compare flow time and output, and choose'), S_SUB, S_REV],
+  P1: [S_READ, ST('pick', 'Elijan una opción', 'Choose an option'), S_SUB, S_REV],
+  P2: [S_READ, ST('pick', 'Elijan su predicción (todavía no envíen)', 'Choose your prediction (do not submit yet)'), S_SCEN, S_SPEED, S_RUN, ST('submit', 'Comparen con su predicción y envíen', 'Compare with your prediction and submit'), S_REV],
+  P3: [S_READ, S_SCEN, S_SPEED, S_RUN, ST('pick', 'Lean la fila máxima en la franja negra y escríbanla', 'Read the maximum queue in the black bar and type it'), S_SUB, S_REV],
+  P4: [S_READ, S_SCEN, S_SPEED, ST('runs:fe=3', 'Reproduzcan con F/E = 3 hasta que se detenga; anoten embarcadas y fila', 'Play with F/E = 3 until it stops; note shipped and queue'), ST('runs:fe=1', 'Cambien F/E a 1 y repitan', 'Change F/E to 1 and repeat'), ST('pick', 'Comparen y elijan', 'Compare and choose'), S_SUB, S_REV],
+  P5: [S_READ, ST('pick', 'Recuerden lo que vieron en los retos 7 y 9, y elijan', 'Recall what you saw in challenges 7 and 9, and choose'), S_SUB, S_REV],
+  H1: [S_READ, ST('pick', 'Elijan una opción', 'Choose an option'), S_SUB, S_REV],
+  H2: [S_READ, S_SCEN, S_SPEED, S_RUN, ST('pick', 'Comparen el programa con lo que consume Ensamble y elijan', 'Compare the schedule with what Assembly uses and choose'), S_SUB, S_REV],
+  H3: [S_READ, S_SCEN, S_SPEED, S_RUN, ST('pick', 'Lean los faltantes en la franja negra y escríbanlos', 'Read the stockouts in the black bar and type them'), S_SUB, S_REV],
+  H4: [S_READ, S_SCEN, S_SPEED, ST('run', 'Reproduzcan con inventario 1 hasta que se detenga', 'Play with inventory 1 until it stops'), ST('runchg', 'Suban «Inventario inicial» y repitan hasta lograr cero faltantes', 'Raise "Starting inventory" and repeat until there are zero stockouts'), ST('pick', 'Escriban el inventario mínimo', 'Type the minimum inventory'), S_SUB, S_REV],
+  H5: [S_READ, S_SCEN, S_SPEED, S_RUN, ST('pick', 'Comparen el inventario máximo con el del reto anterior y elijan', 'Compare maximum inventory with the previous challenge and choose'), S_SUB, S_REV],
+  X1: [S_READ, ST('pick', 'Escriban su número de tarjetas', 'Type your number of cards'), ST('test', 'Presionen «Probar mi diseño»', 'Press "Test my design"'), S_SPEED, ST('run', 'Reproduzcan hasta que se detenga y revisen las dos metas en la franja', 'Play until it stops and check both targets in the bar'), ST('submit', 'Ajusten si hace falta y envíen', 'Adjust if needed and submit'), S_REV],
+  X2: [S_READ, ST('pick', 'Escriban sus tarjetas F/E y B/E', 'Type your F/E and B/E cards'), ST('test', 'Presionen «Probar mi diseño»', 'Press "Test my design"'), S_SPEED, ST('run', 'Reproduzcan hasta que se detenga y revisen las dos metas en la franja', 'Play until it stops and check both targets in the bar'), ST('submit', 'Ajusten si hace falta y envíen', 'Adjust if needed and submit'), S_REV],
+  X3: [S_READ, ST('pick', 'Elijan un modelo para cada caso', 'Choose a model for each case'), S_SUB, S_REV]
+};
+const MISSION = {
+  conwip: {q: {es: 'Switchboards tiene demasiadas órdenes a medio terminar en piso.', en: 'Switchboards has too many half-finished orders on the floor.'}, m: {es: 'Su misión: limitar el WIP de toda la línea sin perder salida.', en: 'Your mission: cap the whole line\'s WIP without losing output.'}, learn: {es: 'Cómo un número fijo de tarjetas controla el WIP y, con la Ley de Little, el tiempo de flujo.', en: 'How a fixed number of cards controls WIP and, through Little\'s Law, flow time.'}},
+  polca: {q: {es: 'En ELDS cada pedido sigue su propia ruta y Ensamble se atrasa.', en: 'In ELDS each order follows its own route and Assembly falls behind.'}, m: {es: 'Su misión: que Fabricación y Barras solo envíen lo que Ensamble puede recibir.', en: 'Your mission: Fabrication and Busbars send only what Assembly can take.'}, learn: {es: 'Cómo los lazos de tarjetas entre pares de células comunican capacidad.', en: 'How card loops between pairs of cells signal capacity.'}},
+  heijunka: {q: {es: 'Ensamble se detiene por falta de componentes comunes.', en: 'Assembly stops for lack of common components.'}, m: {es: 'Su misión: surtirlos sin faltantes y con poco inventario.', en: 'Your mission: supply them with no stockouts and little inventory.'}, learn: {es: 'Cómo nivelar la mezcla con la caja heijunka y reponer solo lo consumido con kanban.', en: 'How to level the mix with the heijunka box and replenish only what is used with kanban.'}},
+  final: {q: {es: 'La dirección pide una propuesta para toda la planta.', en: 'Management asks for a plant-wide proposal.'}, m: {es: 'Su misión: diseñar el sistema de programación de MTY 1.0 con lo aprendido.', en: 'Your mission: design the MTY 1.0 scheduling system with what you learned.'}, learn: {es: 'Diseñar configuraciones que cumplan metas y elegir el modelo adecuado para cada familia.', en: 'Design configurations that meet targets and choose the right model for each family.'}}
+};
+const PULSE = {read: '#chal h2', scen: '#scenbtn', test: '#testbtn', speed: '#speed', run: '#play', runchg: '#params', runs: '#params', pick: '#answer', submit: '#sendbtn', review: '#nextbtn', intro: '#roundbtn'};
+function firstOfRound(i) { return i === 0 || CH[i - 1].round !== CH[i].round; }
+function needIntro() { const c = CH[S.idx]; return firstOfRound(S.idx) && !(S.seen && S.seen[c.round]) && !(S.ans[c.id] && S.ans[c.id].tries.length); }
+function pickDone(c, a) {
+  if (a.tries.length) return true;
+  if (c.type === 'mc') return !!document.querySelector('input[name=mc]:checked');
+  if (c.type === 'num') { const e = $('numin'); return !!(e && e.value.trim()); }
+  if (c.type === 'design') return c.fields.every(f => { const e = $('d_' + f.id); return e && e.value.trim(); });
+  if (c.type === 'match') return c.items.every((_, i) => { const e = $('mt_' + i); return e && e.value !== ''; });
+  return false;
+}
+function stepDone(c, a, st) {
+  if (a.done) return true;
+  const k = st.k;
+  if (k === 'scen') return U.scenFor === c.id;
+  if (k === 'test') return U.scenFor === c.id && U.isTest;
+  if (k === 'speed') return U.speed >= 4;
+  if (k === 'run') return U.runs.some(r => r.cid === c.id);
+  if (k === 'runchg') return U.runs.some(r => r.cid === c.id && r.sig !== U.baseSig[c.id]);
+  if (k.indexOf('runs:') === 0) { const [p, v] = k.slice(5).split('='); return U.runs.some(r => r.cid === c.id && String(r.p[p]) === v); }
+  if (k === 'pick') return pickDone(c, a);
+  if (k === 'submit') return a.tries.length > 0;
+  if (k === 'review') return false;
+  return false;
+}
+function stepStates(c, a) {
+  const list = STEPS[c.id] || [S_READ, S_SUB, S_REV];
+  const done = list.map(s => s.k !== 'read' && stepDone(c, a, s));
+  const anyLater = done.some(x => x);
+  if (anyLater || (U.readAck && U.readAck[c.id])) done[0] = true;
+  if (a.done) done.forEach((_, i) => done[i] = i < list.length - 1);
+  let cur = done.indexOf(false); if (cur < 0) cur = list.length - 1;
+  return {list, done, cur};
+}
+let guideSig = '';
+function renderGuide(force) {
+  const el = $('guide'); if (!el) return;
+  const c = CH[S.idx], a = ansOf(c), r = c.round, ri = ROUNDS.indexOf(r) + 1, M = MISSION[r];
+  let html, sig;
+  if (needIntro()) {
+    sig = 'intro' + S.idx + LANG;
+    html = `<div class="g-top"><span class="g-round">${T('Ronda', 'Round')} ${ri} ${T('de', 'of')} 4 · ${esc(TX(ROUND[r]))}</span><span class="g-mis">${esc(TX(M.q))} <b>${esc(TX(M.m))}</b></span><span class="g-prog">${T('Reto', 'Challenge')} ${S.idx + 1}/${CH.length}</span></div>
+      <div class="g-now"><span class="g-lab">${T('Ahora:', 'Now:')}</span> ${T('lean la misión de la ronda y presionen «Comenzar ronda».', 'read the round mission and press "Start round".')}</div>`;
+  } else {
+    const {list, done, cur} = stepStates(c, a);
+    const wt = watchText(c);
+    sig = [S.idx, LANG, done.join(','), cur, a.done, wt].join('|');
+    html = `<div class="g-top"><span class="g-round">${T('Ronda', 'Round')} ${ri} ${T('de', 'of')} 4 · ${esc(TX(ROUND[r]))}</span><span class="g-mis">${esc(TX(M.m))}</span><span class="g-prog">${T('Reto', 'Challenge')} ${S.idx + 1}/${CH.length} · ${T('Nivel', 'Level')} ${c.lv} ${esc(TX(LV[c.lv]))}</span></div>
+      <ol class="g-steps">${list.map((s, i) => done[i] ? `<li class="done" title="${esc(TX(s.t))}" aria-label="${T('Hecho', 'Done')}: ${esc(TX(s.t))}"><span class="n">✓</span></li>` : `<li class="${i === cur ? 'cur' : ''}"${i === 0 ? ' data-ack="1" role="button" tabindex="0"' : ''}><span class="n">${i + 1}</span>${esc(TX(s.t))}</li>`).join('')}</ol>
+      <div class="g-now"><span class="g-lab">${T('Ahora:', 'Now:')}</span> ${esc(TX(list[cur].t))}</div><div class="g-how"><b>${T('Cómo:', 'How:')}</b> ${esc(howText(c, list[cur]))}</div>${wt ? `<div class="g-watch">${esc(wt)}</div>` : ''}`;
+    const target = PULSE[list[cur].k.split(':')[0]];
+    document.querySelectorAll('.pulse').forEach(e => e.classList.remove('pulse'));
+    const tEl = target && document.querySelector(target); if (tEl) tEl.classList.add('pulse');
+  }
+  if (needIntro()) { document.querySelectorAll('.pulse').forEach(e => e.classList.remove('pulse')); const b = $('roundbtn'); if (b) b.classList.add('pulse'); }
+  if (sig === guideSig && !force) return; guideSig = sig;
+  el.innerHTML = html;
+  const ack = el.querySelector('[data-ack]');
+  if (ack) { const f = () => { U.readAck[c.id] = true; renderGuide(true); }; ack.addEventListener('click', f); ack.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); }
+}
+function roundIntroHTML() {
+  const c = CH[S.idx], r = c.round, ri = ROUNDS.indexOf(r) + 1, M = MISSION[r];
+  const n = CH.filter(x => x.round === r).length, lvls = [...new Set(CH.filter(x => x.round === r).map(x => x.lv))];
+  return `<div class="badges"><span class="bdg lv">${T('Ronda', 'Round')} ${ri} ${T('de', 'of')} 4</span><span class="bdg">${n} ${T('retos', 'challenges')} · ${T('unos', 'about')} ${MIN_PER_ROUND} min</span></div>
+   <h2>${esc(TX(ROUND[r]))}</h2>
+   <p class="ctx"><b>${T('Situación:', 'Situation:')}</b> ${esc(TX(M.q))}</p>
+   <p class="task"><b>${esc(TX(M.m))}</b></p>
+   <p class="ctx"><b>${T('Qué van a aprender:', 'What you will learn:')}</b> ${esc(TX(M.learn))}</p>
+   <p class="ctx"><b>${T('Niveles de Bloom de la ronda:', 'Bloom levels in this round:')}</b> ${lvls.map(l => `${l}. ${esc(TX(LV[l]))}`).join(' → ')}</p>
+   <p class="ctx">${T('En cada reto sigan los pasos de la barra de instrucciones de arriba: se palomean solos y el control que deben usar parpadea.', 'In each challenge follow the steps in the instruction bar above: they tick themselves and the control to use blinks.')}</p>
+   <div class="actions"><button class="btn primary" id="roundbtn">${T('Comenzar ronda', 'Start round')}</button></div>`;
+}
+// ---------- glossary ----------
+const GLOSS = [
+  ['Ley de Little', "Little's Law", 'Relación entre el trabajo en proceso, la salida y el tiempo de flujo: tiempo de flujo = WIP ÷ salida.', 'Relationship among work in process, output and flow time: flow time = WIP ÷ output.'],
+  ['WIP (trabajo en proceso)', 'WIP (work in process)', 'Órdenes que ya entraron al piso y todavía no se embarcan.', 'Orders that have entered the floor and have not yet shipped.'],
+  ['Tiempo de flujo', 'Flow time', 'Días desde que una orden entra al piso hasta que se embarca.', 'Days from when an order enters the floor until it ships.'],
+  ['Salida (throughput)', 'Output (throughput)', 'Órdenes que se terminan por unidad de tiempo; la define el cuello de botella.', 'Orders finished per unit of time; set by the bottleneck.'],
+  ['Cuello de botella (restricción)', 'Bottleneck (constraint)', 'Estación con menor capacidad; marca la salida de todo el sistema.', 'Station with the least capacity; it sets the output of the whole system.'],
+  ['Empujar (push)', 'Push', 'Liberar trabajo por programa o por fecha, sin mirar si la siguiente operación puede recibirlo.', 'Releasing work by schedule or date, regardless of whether the next operation can take it.'],
+  ['Jalar (pull)', 'Pull', 'Liberar trabajo solo cuando hay una señal de capacidad o de consumo (tarjeta, kanban).', 'Releasing work only when there is a capacity or consumption signal (card, kanban).'],
+  ['ETO (Engineer-to-Order)', 'ETO (Engineer-to-Order)', 'Fabricación bajo pedido con ingeniería propia de cada pedido, como en MTY 1.0.', 'Make-to-order production with engineering specific to each order, as in MTY 1.0.'],
+  ['Lean Scheduling', 'Lean Scheduling', 'Programación de la producción con principios Lean: limitar el WIP, nivelar la carga y jalar con señales.', 'Production scheduling with Lean principles: cap WIP, level the load and pull with signals.'],
+  ['CONWIP (Constant Work In Process)', 'CONWIP (Constant Work In Process)', 'Sistema de jalar con un número fijo de tarjetas para toda la línea; una orden nueva entra solo cuando sale otra (Spearman et al., 1990).', 'Pull system with a fixed number of cards for the whole line; a new order enters only when another leaves (Spearman et al., 1990).'],
+  ['Tarjeta CONWIP', 'CONWIP card', 'Autorización para que una orden esté en piso; regresa al tablero cuando la orden se embarca.', 'Authorization for an order to be on the floor; it returns to the board when the order ships.'],
+  ['Tablero', 'Board', 'Lugar donde esperan las tarjetas CONWIP libres.', 'Place where free CONWIP cards wait.'],
+  ['Pool de órdenes', 'Order pool', 'Órdenes listas que esperan fuera del piso hasta tener autorización.', 'Ready orders that wait off the floor until they are authorized.'],
+  ['POLCA (Paired-cell Overlapping Loops of Cards with Authorization)', 'POLCA (Paired-cell Overlapping Loops of Cards with Authorization)', 'Sistema de control con lazos de tarjetas entre pares de células y fecha de autorización; parte de QRM (Suri, 1998).', 'Control system with card loops between pairs of cells and an authorization date; part of QRM (Suri, 1998).'],
+  ['QRM (Quick Response Manufacturing)', 'QRM (Quick Response Manufacturing)', 'Estrategia enfocada en reducir el tiempo de respuesta en ambientes de alta variedad.', 'Strategy focused on reducing response time in high-variety environments.'],
+  ['Lazo POLCA (F/E, B/E, E/P)', 'POLCA loop (F/E, B/E, E/P)', 'Grupo de tarjetas que une dos células; la tarjeta regresa a la célula de origen cuando la célula destino termina la orden.', 'Set of cards linking two cells; the card returns to the origin cell when the downstream cell finishes the order.'],
+  ['Doble autorización', 'Dual authorization', 'En POLCA una orden inicia solo si llegó su fecha de autorización y hay tarjeta libre del lazo.', 'In POLCA an order starts only if its authorization date has arrived and a loop card is free.'],
+  ['Fecha de autorización', 'Authorization date', 'Fecha más temprana en que una orden puede iniciar en una célula; la calcula la planeación.', 'Earliest date an order can start in a cell; computed by planning.'],
+  ['HL/MRP (MRP de alto nivel)', 'HL/MRP (high-level MRP)', 'Planeación de materiales de alto nivel que asigna fechas de autorización en POLCA.', 'High-level material planning that sets POLCA authorization dates.'],
+  ['Célula', 'Cell', 'Grupo de recursos que realiza un conjunto de operaciones, como Fabricación, Barras de cobre, Ensamble o Prueba.', 'Group of resources that performs a set of operations, such as Fabrication, Copper busbars, Assembly or Test.'],
+  ['Heijunka (平準化)', 'Heijunka (平準化)', 'Nivelación de la producción en mezcla y volumen a lo largo del tiempo.', 'Leveling production by mix and volume over time.'],
+  ['Caja heijunka', 'Heijunka box', 'Tablero con casillas por intervalo (pitch) donde se colocan los kanban en la secuencia nivelada.', 'Board with slots per interval (pitch) where kanban are placed in the leveled sequence.'],
+  ['Pitch', 'Pitch', 'Intervalo fijo de producción (aquí 30 minutos) en el que se libera un kanban.', 'Fixed production interval (here 30 minutes) in which one kanban is released.'],
+  ['Kanban (看板)', 'Kanban (看板)', 'Señal visual que autoriza producir o mover una cantidad definida.', 'Visual signal that authorizes producing or moving a set quantity.'],
+  ['Kanban de producción', 'Production kanban', 'Indica a la célula qué pieza hacer para reponer lo consumido.', 'Tells the cell which part to make to replace what was used.'],
+  ['Kanban de retiro', 'Withdrawal kanban', 'Autoriza a Ensamble a tomar una pieza del supermercado.', 'Authorizes Assembly to take a part from the supermarket.'],
+  ['Supermercado', 'Supermarket', 'Inventario controlado de piezas comunes de donde el proceso cliente toma lo que necesita.', 'Controlled inventory of common parts from which the customer process takes what it needs.'],
+  ['Célula marcapasos (pacemaker)', 'Pacemaker cell', 'Proceso que recibe el programa y marca el ritmo del flujo.', 'Process that receives the schedule and sets the pace of the flow.'],
+  ['Lote', 'Batch', 'Cantidad de un mismo producto que se hace seguida antes de cambiar a otro.', 'Quantity of the same product made in a row before switching to another.'],
+  ['Faltante', 'Stockout', 'Momento en que el cliente pide una pieza y no hay en el supermercado.', 'Moment when the customer asks for a part and the supermarket has none.'],
+  ['Inventario máximo', 'Maximum inventory', 'Mayor número de piezas en el supermercado durante la corrida.', 'Largest number of parts in the supermarket during the run.'],
+  ['SMED (Single-Minute Exchange of Die)', 'SMED (Single-Minute Exchange of Die)', 'Método para reducir el tiempo de cambio de producto; condición para producir en mezcla nivelada.', 'Method to reduce changeover time; a condition for leveled-mix production.'],
+  ['Control de carga (Workload Control)', 'Workload Control', 'Liberación de órdenes que mantiene la carga de cada estación dentro de una norma; útil en ETO para lo único de cada pedido.', 'Order release that keeps each station\'s load within a norm; useful in ETO for each order\'s unique content.'],
+  ['Switchboards', 'Switchboards', 'Área y familia de tableros de distribución de MTY 1.0 usada en los retos de CONWIP.', 'MTY 1.0 area and family of distribution switchboards used in the CONWIP challenges.'],
+  ['ELDS', 'ELDS', 'Área de MTY 1.0 usada en los retos de POLCA, con pedidos de rutas distintas.', 'MTY 1.0 area used in the POLCA challenges, with orders on different routes.'],
+  ['Escenario del reto', 'Challenge scenario', 'Configuración del simulador que carga el botón «Cargar escenario»; se detiene sola en el punto de lectura.', 'Simulator setup loaded by "Load scenario"; it stops by itself at the reading point.'],
+  ['Franja de lectura', 'Reading bar', 'Barra negra bajo la animación con los valores que se usan para responder.', 'Black bar under the animation with the values used to answer.'],
+  ['Taxonomía de Bloom', "Bloom's taxonomy", 'Niveles de aprendizaje: Recordar, Comprender, Aplicar, Analizar, Evaluar y Crear (Anderson y Krathwohl, 2001).', 'Learning levels: Remember, Understand, Apply, Analyze, Evaluate and Create (Anderson & Krathwohl, 2001).']
+];
+function glossRefsHTML() {
+  return `<div class="refs">
+  <p>Anderson, L. W., &amp; Krathwohl, D. R. (Eds.). (2001). <i>A taxonomy for learning, teaching, and assessing: A revision of Bloom's taxonomy of educational objectives</i>. Longman.</p>
+  <p>Hopp, W. J., &amp; Spearman, M. L. (2011). <i>Factory physics</i> (3rd ed.). Waveland Press.</p>
+  <p>Krathwohl, D. R. (2002). A revision of Bloom's taxonomy: An overview. <i>Theory Into Practice, 41</i>(4), 212–218. https://doi.org/10.1207/s15430421tip4104_2</p>
+  <p>Liker, J. K. (2021). <i>The Toyota way: 14 management principles from the world's greatest manufacturer</i> (2nd ed.). McGraw-Hill.</p>
+  <p>Little, J. D. C. (1961). A proof for the queuing formula: L = λW. <i>Operations Research, 9</i>(3), 383–387. https://doi.org/10.1287/opre.9.3.383</p>
+  <p>Riezebos, J. (2010). Design of POLCA material control systems. <i>International Journal of Production Research, 48</i>(5), 1455–1477. https://doi.org/10.1080/00207540802570677</p>
+  <p>Shingo, S. (1985). <i>A revolution in manufacturing: The SMED system</i>. Productivity Press.</p>
+  <p>Smalley, A. (2004). <i>Creating level pull: A lean production-system improvement guide for production-control, operations, and engineering professionals</i>. Lean Enterprise Institute.</p>
+  <p>Spearman, M. L., Woodruff, D. L., &amp; Hopp, W. J. (1990). CONWIP: A pull alternative to kanban. <i>International Journal of Production Research, 28</i>(5), 879–894. https://doi.org/10.1080/00207549008942761</p>
+  <p>Suri, R. (1998). <i>Quick response manufacturing: A companywide approach to reducing lead times</i>. Productivity Press.</p>
+  <p>Thürer, M., Stevenson, M., &amp; Protzman, C. W. (2016). <i>Card-based control systems for a lean work design: The fundamentals of kanban, ConWIP, POLCA, and COBACABANA</i>. CRC Press. https://doi.org/10.1201/9781315367484</p>
+  <p>Thürer, M., Stevenson, M., Silva, C., Land, M. J., &amp; Fredendall, L. D. (2012). Workload control and order release: A lean solution for make-to-order companies. <i>Production and Operations Management, 21</i>(5), 939–953.</p></div>`;
+}
+function openGloss() {
+  closeModal();
+  const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', T('Glosario', 'Glossary'));
+  const sorted = GLOSS.map(g => ({t: LANG === 'es' ? g[0] : g[1], d: LANG === 'es' ? g[2] : g[3]})).sort((a, b) => a.t.localeCompare(b.t, LANG));
+  m.innerHTML = `<div class="mbox"><div class="mhead"><h2>${T('Glosario y referencias', 'Glossary and references')}</h2><button class="btn" id="mclose">${T('Cerrar', 'Close')}</button></div>
+    <label for="gq" class="hidden">${T('Buscar', 'Search')}</label><input id="gq" class="gq" placeholder="${T('Buscar término…', 'Search term…')}">
+    <dl id="glist">${sorted.map(x => `<div class="gi"><dt>${esc(x.t)}</dt><dd>${esc(x.d)}</dd></div>`).join('')}</dl>
+    <h3>${T('Referencias', 'References')}</h3>${glossRefsHTML()}</div>`;
+  document.body.append(m); $('gq').focus();
+  $('mclose').addEventListener('click', closeModal); m.addEventListener('click', e => { if (e.target === m) closeModal(); });
+  $('gq').addEventListener('input', e => { const q = e.target.value.toLowerCase(); document.querySelectorAll('#glist .gi').forEach(d => d.style.display = d.textContent.toLowerCase().includes(q) ? '' : 'none'); });
+}
+function closeModal() { const m = $('modal'); if (m) m.remove(); }
+// ---------- tour ----------
+const TOUR = [
+  ['#guide', {es: 'Barra de instrucciones: ronda, misión y pasos del reto. Los pasos se palomean solos y el control que deben usar parpadea en rojo.', en: 'Instruction bar: round, mission and the challenge steps. Steps tick themselves and the control to use blinks in red.'}],
+  ['#chal', {es: 'Reto: contexto, pregunta y respuesta. Tienen 2 intentos (100 % y 50 %); la pista resta 20 %.', en: 'Challenge: context, question and answer. You have 2 attempts (100% and 50%); the hint costs 20%.'}],
+  ['#simbar', {es: 'Controles del simulador: escenario sin control o con tarjetas, parámetros (tarjetas, inventario), reproducir, avanzar, reiniciar y velocidad.', en: 'Simulator controls: no-control or card scenario, parameters (cards, inventory), play, step, reset and speed.'}],
+  ['#stage', {es: 'Animación: las órdenes (cuadros grises) y las tarjetas (colores) se mueven entre estaciones.', en: 'Animation: orders (grey squares) and cards (colors) move between stations.'}],
+  ['#readout', {es: 'Franja de lectura: aquí leen los valores para responder. Cuando el escenario se detiene aparece el aviso amarillo.', en: 'Reading bar: read the values to answer here. When the scenario stops, the yellow notice appears.'}],
+  ['#mapbox', {es: 'Mapa de la misión: avance por ronda y nivel de Bloom (verde completo, ámbar parcial, gris sin puntos).', en: 'Mission map: progress by round and Bloom level (green full, amber partial, grey no points).'}],
+  ['#glossbtn', {es: 'Glosario y referencias para consultar dudas. «Ayuda» repite este recorrido cuando quieran.', en: 'Glossary and references for questions. "Help" replays this tour whenever you want.'}]
+];
+let tourI = -1;
+function startTour() { if (!$('guide')) return; tourI = 0; showTour(); }
+function endTour() { tourI = -1; const o = $('tour'); if (o) o.remove(); S.tourDone = true; save(); renderGuide(true); }
+function showTour() {
+  let o = $('tour'); if (!o) { o = document.createElement('div'); o.id = 'tour'; o.innerHTML = '<div class="t-hl"></div><div class="t-tip" role="dialog" aria-live="polite"></div>'; document.body.append(o); }
+  const [sel, txt] = TOUR[tourI], tg = document.querySelector(sel); if (!tg) { endTour(); return; }
+  tg.scrollIntoView({block: 'center', behavior: 'instant'});
+  requestAnimationFrame(() => {
+    const r = tg.getBoundingClientRect(), hl = o.querySelector('.t-hl'), tip = o.querySelector('.t-tip');
+    Object.assign(hl.style, {left: (r.left - 6) + 'px', top: (r.top - 6) + 'px', width: (r.width + 12) + 'px', height: (r.height + 12) + 'px'});
+    tip.innerHTML = `<div class="t-n">${T('Recorrido', 'Tour')} ${tourI + 1}/${TOUR.length}</div><p>${esc(TX(txt))}</p><div class="actions"><button class="btn" id="t_skip">${T('Saltar', 'Skip')}</button>${tourI ? `<button class="btn" id="t_prev">${T('Anterior', 'Back')}</button>` : ''}<button class="btn primary" id="t_next">${tourI + 1 < TOUR.length ? T('Siguiente', 'Next') : T('Terminar', 'Finish')}</button></div>`;
+    const tw_ = Math.min(380, window.innerWidth - 24); tip.style.width = tw_ + 'px';
+    let top = r.bottom + 14; if (top + 190 > window.innerHeight) top = Math.max(12, r.top - 200);
+    let left = Math.min(Math.max(12, r.left), window.innerWidth - tw_ - 12);
+    Object.assign(tip.style, {top: top + 'px', left: left + 'px'});
+    $('t_skip').onclick = endTour; $('t_next').onclick = () => { tourI++; if (tourI >= TOUR.length) endTour(); else showTour(); };
+    if ($('t_prev')) $('t_prev').onclick = () => { tourI--; showTour(); };
+    $('t_next').focus();
+  });
+}
+window.addEventListener('resize', () => { if (tourI >= 0) showTour(); });
+
+// ======================= v3: RANDOM SEED, BEGINNER HOW-TO, AUTHOR =======================
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function newSeed() { try { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] || 1; } catch (e) { return (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0 || 1; } }
+function seedCode(s) { const h = (s >>> 0).toString(16).toUpperCase().padStart(8, '0'); return h.slice(0, 4) + '-' + h.slice(4); }
+function strHash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function pick(r, arr) { return arr[Math.floor(r() * arr.length)]; }
+function variant(seed) {
+  const r = mulberry32((seed >>> 0) || 1);
+  return {seed, cards: pick(r, [4, 5, 6, 7, 8]), target: pick(r, [8, 10, 12, 14]), fe: pick(r, [1, 2, 3, 4])};
+}
+function permFor(id, n) {
+  const r = mulberry32(((S && S.seed) || 1) ^ strHash(id)), a = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+// ---------- beginner how-to ----------
+function howText(c, st) {
+  const k = st.k.split(':')[0];
+  if (k === 'read') return T('Lean la tarjeta del reto (a la derecha): el texto gris es la situación y el texto en negritas es la pregunta. Si un término no les queda claro, abran «Glosario» arriba. Cuando terminen, toquen este paso.', 'Read the challenge card (on the right): grey text is the situation and bold text is the question. If a term is unclear, open "Glossary" at the top. When done, tap this step.');
+  if (k === 'scen') return T('En la tarjeta del reto, presionen el botón negro «Cargar escenario». El simulador se configura solo; no muevan nada más.', 'On the challenge card, press the black "Load scenario" button. The simulator sets itself up; do not change anything else.');
+  if (k === 'speed') return T('En la barra de controles del simulador, abran el selector que dice «2×» y elijan 4× u 8×. Así la simulación avanza más rápido.', 'In the simulator control bar, open the selector showing "2×" and choose 4× or 8×. The simulation runs faster.');
+  if (k === 'run') return T('Presionen el botón rojo «Reproducir» y observen la animación. El simulador se detiene solo y en la franja negra aparece un aviso amarillo: «Punto de lectura alcanzado».', 'Press the red "Play" button and watch the animation. The simulator stops by itself and a yellow notice appears in the black bar: "Reading point reached".');
+  if (k === 'runs' || k === 'runchg') return T('Muevan la barra deslizante indicada (por ejemplo «Tarjetas», «F/E» o «Inventario inicial»), suéltenla y presionen «Reproducir». Esperen el aviso amarillo; el resultado se anota en la «Bitácora de corridas» debajo de la franja negra.', 'Move the indicated slider (for example "Cards", "F/E" or "Starting inventory"), release it and press "Play". Wait for the yellow notice; the result is logged in the "Run log" below the black bar.');
+  if (k === 'test') return T('Escriban su diseño en las cajas del reto y presionen «Probar mi diseño». El simulador se configura con sus números.', 'Type your design in the challenge boxes and press "Test my design". The simulator is set up with your numbers.');
+  if (k === 'submit') return T('Presionen el botón rojo «Enviar respuesta». Si no aciertan, tienen un segundo intento que vale 50 %.', 'Press the red "Submit answer" button. If you miss, you have a second attempt worth 50%.');
+  if (k === 'review') return T('Lean la explicación (recuadro verde, ámbar o rosa): ahí está el porqué de la respuesta. Después presionen «Siguiente reto».', 'Read the explanation (green, amber or pink box): it explains why. Then press "Next challenge".');
+  if (k === 'pick') {
+    if (c.type === 'mc') return T('Den clic en el círculo de la opción que crean correcta. Pueden cambiarla antes de enviar.', 'Click the circle of the option you think is correct. You can change it before submitting.');
+    if (c.type === 'num') return T('Escriban solo el número en la caja de respuesta (con punto decimal si hace falta), sin unidades.', 'Type only the number in the answer box (with a decimal point if needed), without units.');
+    if (c.type === 'design') return T('Escriban un número entero en cada caja del diseño.', 'Type a whole number in each design box.');
+    if (c.type === 'match') return T('En cada caso abran la lista y elijan un modelo. Pueden repetir modelos si lo consideran correcto.', 'For each case open the list and choose a model. You may repeat models if you think it is right.');
+  }
+  return '';
+}
+const WATCH = {
+  C2: {es: 'la fila debajo de Ensamble y el WIP en la franja negra: ¿crecen o se estabilizan?', en: 'the queue under Assembly and the WIP in the black bar: do they grow or level off?'},
+  C3: {es: 'el tablero: cuando no hay tarjetas libres, la siguiente orden espera en el pool.', en: 'the board: when no cards are free, the next order waits in the pool.'},
+  C4: {es: 'el tiempo de flujo promedio en la franja negra cuando cambian el número de tarjetas.', en: 'the average flow time in the black bar when you change the number of cards.'},
+  C5: {es: 'el tiempo de flujo y la salida (órdenes/día) de cada corrida en la bitácora.', en: 'the flow time and output (orders/day) of each run in the log.'},
+  P2: {es: 'Fabricación y Barras siguen iniciando órdenes aunque la fila frente a Ensamble crezca.', en: 'Fabrication and Busbars keep starting orders even though the queue before Assembly grows.'},
+  P3: {es: 'los avisos rojos «Sin tarjeta F/E»: la célula se detiene porque Ensamble no ha liberado tarjetas.', en: 'the red "No F/E card" notices: the cell stops because Assembly has not released cards.'},
+  P4: {es: 'las embarcadas y la fila máxima de cada corrida en la bitácora.', en: 'shipped orders and maximum queue of each run in the log.'},
+  H2: {es: 'la fila «Lo que consume Ensamble»: cada ✗ es un faltante.', en: 'the "What Assembly uses" row: each ✗ is a stockout.'},
+  H3: {es: 'el contador de faltantes y las ✗ en la fila de consumo.', en: 'the stockout counter and the ✗ in the consumption row.'},
+  H4: {es: 'los faltantes y el inventario máximo de cada corrida en la bitácora.', en: 'stockouts and maximum inventory of each run in the log.'},
+  H5: {es: 'el inventario máximo y los faltantes con heijunka + kanban.', en: 'maximum inventory and stockouts with heijunka + kanban.'},
+  X1: {es: 'si el tiempo de flujo queda en 10 días o menos y la salida en 0.30 o más.', en: 'whether flow time is 10 days or less and output is 0.30 or more.'},
+  X2: {es: 'si la fila máxima queda en 3 o menos y las embarcadas llegan a 11.', en: 'whether the maximum queue is 3 or fewer and shipped orders reach 11.'}
+};
+function watchText(c) { return WATCH[c.id] && U.running && U.scenFor === c.id ? T('Mientras corre, observen ', 'While it runs, watch ') + TX(WATCH[c.id]) : ''; }
+// ---------- author / disclaimer ----------
+const LINKEDIN = 'https://www.linkedin.com/in/jvazquezh/';
+function credsText() { return T('Doctor en Planeación Estratégica y Dirección de Tecnologías · Investigador Nacional Nivel I (SNII) · Sensei TPS/NPS (Japón, 2024) · Instructor Master ASCM (CPIM, CSCP, CLTD) · PMP (Project Management Professional) · Lean Six Sigma Black Belt · Líder de programa en MIT Professional Education', 'Ph.D. in Strategic Planning and Technology Management · National Researcher Level I (SNII, Mexico) · TPS/NPS Sensei (Japan, 2024) · ASCM Master Instructor (CPIM, CSCP, CLTD) · PMP (Project Management Professional) · Lean Six Sigma Black Belt · Program lead at MIT Professional Education'); }
+function disclaimerText() { return T('© 2027 Jesús Vázquez Hernández, Ph.D. Todos los derechos reservados. El diseño instruccional, los retos, las simulaciones, los textos y el código de esta aplicación son obra original del autor. Se prohíbe su reproducción, distribución, modificación o uso comercial, total o parcial, sin autorización previa y por escrito del autor. Material confidencial para uso exclusivo del curso Lean Tools de ABB MTY 1.0. Los datos son ilustrativos y no representan información de la empresa; ABB se menciona solo para identificar el curso.', '© 2027 Jesús Vázquez Hernández, Ph.D. All rights reserved. The instructional design, challenges, simulations, texts and code of this application are the author\'s original work. Reproduction, distribution, modification or commercial use, in whole or in part, is prohibited without the author\'s prior written permission. Confidential material for the exclusive use of the ABB MTY 1.0 Lean Tools course. Data are illustrative and do not represent company information; ABB is mentioned only to identify the course.'); }
+function authorHTML() {
+  return `<p style="margin:0 0 6px"><b>Jesús Vázquez Hernández, Ph.D.</b></p><p class="muted" style="margin:0 0 8px;font-size:13px;line-height:1.5">${esc(credsText())}</p>
+  <p style="margin:0 0 10px;font-size:14px"><a href="${LINKEDIN}" target="_blank" rel="noopener">linkedin.com/in/jvazquezh</a></p>
+  <p class="muted" style="margin:0;font-size:12px;line-height:1.5">${esc(disclaimerText())}</p>`;
+}
+function openAbout() {
+  closeModal();
+  const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', T('Acerca de', 'About'));
+  m.innerHTML = `<div class="mbox"><div class="mhead"><h2>${T('Acerca de esta aplicación', 'About this application')}</h2><button class="btn" id="mclose">${T('Cerrar', 'Close')}</button></div>
+    <p>${T('Reto Lean Scheduling: práctica por equipos con simulador para CONWIP, POLCA y Heijunka + kanban en ambiente ETO.', 'Lean Scheduling Challenge: team practice with a simulator for CONWIP, POLCA and Heijunka + kanban in an ETO environment.')}</p>
+    <h3>${T('Autor', 'Author')}</h3>${authorHTML()}
+    ${S && S.seed ? `<p class="muted" style="font-size:13px">${T('Partida', 'Game')}: <b>${seedCode(S.seed)}</b></p>` : ''}</div>`;
+  document.body.append(m);
+  $('mclose').addEventListener('click', closeModal); m.addEventListener('click', e => { if (e.target === m) closeModal(); }); $('mclose').focus();
+}
+
+// ======================= GLOBAL EVENTS =======================
+function setLang(l) { LANG = l; S.lang = l; save(); document.documentElement.lang = l; if (U.sim) U.sim._label = runLabel(); guideSig = ''; render(); if ($('modal')) openGloss(); if (tourI >= 0) showTour(); }
+$('l_es').addEventListener('click', () => setLang('es'));
+$('l_en').addEventListener('click', () => setLang('en'));
+$('glossbtn').addEventListener('click', openGloss);
+$('aboutbtn').addEventListener('click', openAbout);
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.aboutlink'); if (a) { e.preventDefault(); openAbout(); } });
+$('helpbtn').addEventListener('click', startTour);
+$('newbtn').addEventListener('click', () => {
+  if (S.started && !confirm(T('¿Borrar el avance de este equipo e iniciar una práctica nueva?', 'Delete this team\'s progress and start a new practice?'))) return;
+  const l = LANG; S = blank(); S.lang = l; save(); setRunning(false); U.stop = 0; U.prev = null; U.sim = null; U.runs = []; U.baseSig = {}; U.readAck = {}; U.scenFor = ''; CV = null; render();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if ($('modal')) closeModal(); else if (tourI >= 0) endTour(); return; }
+  if ($('modal') || tourI >= 0) return;
+  if (!CV || ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); $('play').click(); }
+});
+S = load() || blank(); S.seen = S.seen || {}; LANG = S.lang || 'es'; document.documentElement.lang = LANG; V = variant(S.seed || 1);
+render();
+</script>
+</body>
+</html>
