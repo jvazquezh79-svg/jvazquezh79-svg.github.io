@@ -20,6 +20,12 @@ Autoevaluación del nivel de madurez (0–4) de 14 herramientas Lean, con regla 
 
 Práctica por equipos con simulador de CONWIP, POLCA y Heijunka + kanban en entorno ETO: 18 retos graduados según la taxonomía de Bloom, calificación automática 0–100, partidas aleatorias, versión ES/EN y reporte PDF por equipo. Consulta sus [instrucciones](abb-reto-lean-scheduling/README.md).
 
+## Práctica individual SMED · ABB MTY 1.0
+
+**[Abrir la práctica SMED](https://jvazquezh79-svg.github.io/smed-abb-practica/)** · [Instrucciones con QR](https://jvazquezh79-svg.github.io/smed-abb-practica/instrucciones.html) · [Simulador](https://jvazquezh79-svg.github.io/smed-abb-practica/simulador.html).
+
+Práctica individual autocalificable de 30 minutos sobre cambio rápido de herramental en una dobladora CNC: 6 secciones según la taxonomía de Bloom, caso único por número de empleado, rediseño animado con presupuesto, calificación 0–100 y constancia con código de verificación. Consulta sus [instrucciones](smed-abb-practica/README.md).
+
 ---
 
 Aplicación web para crear el *One-Page* ejecutivo de un equipo siguiendo **las 4 Disciplinas de la Ejecución (4DX)**, combinado con el formato *4-Blocker*. Genera un tablero semanal listo para presentar a dirección: meta crucial (WIG), medidas predictivas, compromisos semanales y bloqueos con decisión solicitada.
