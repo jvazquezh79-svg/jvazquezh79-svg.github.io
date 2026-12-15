@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Práctica SMED ABB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: individual graded practice for the Lean Tools certification, calm and exam-like
+   IDEA the changeover control board of the press brake, now with an exam sheet clipped beside it
+   PICTURE the participant's own press-brake scene and timeline; in the last section their redesign runs next to it
+   COLOUR white ground, ink, alarm red = machine stopped, green = machine running, blue = neutral/target
+   TYPE Inter Tight display + Inter text
+   LAYOUT laptop: simulator left (sticky), questions right; phone: stacked, simulator first */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101317);--panel:light-dark(#f3f5f7,#181d22);--ink:light-dark(#14181d,#eef1f4);--mute:light-dark(#56616c,#9ca7b1);--line:light-dark(#d8dde2,#2d343b);
+--int:#e3121b;--intS:light-dark(#fbd3d5,#4a1619);--ext:#11a04f;--extS:light-dark(#cdeedb,#133a24);--tgt:light-dark(#1b5fd1,#79adff);--tgtS:light-dark(#d6e3fa,#1b2c4a);--A:#f29d0c;--C:#0ea3a3;
+--steel:light-dark(#a3adb6,#56606a);--steelD:light-dark(#5e6a75,#87929c);--floor:light-dark(#e8ecef,#1f252b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,2.6vw,32px) max(4vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+h1{font:800 clamp(30px,4vw,46px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font:700 21px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 6px}
+h3{font:700 17px/1.25 "Inter Tight",Inter,sans-serif;margin:0 0 4px}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}.tiny{font-size:13px;color:var(--mute)}
+.card{background:var(--panel);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--tgt);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--int);border-color:var(--int);color:#fff}
+button.ok{background:var(--ext);border-color:var(--ext);color:#fff}
+input[type=text],input[type=number],input[type=password],select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:600;font-size:13px;color:var(--mute);text-align:left;padding:6px;border-bottom:1px solid var(--line)}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.hide{display:none!important}
+/* inicio */
+.top{border-bottom:4px solid var(--int)}
+.intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+.intro ol{padding-left:20px;margin:0}.intro li{margin-bottom:6px}
+.form{display:grid;gap:12px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px}.chk input{width:22px;height:22px;margin-top:1px;flex:none}
+.err{color:var(--int);font-size:14px;min-height:20px}
+.blv td:first-child{font-weight:700;white-space:nowrap}
+/* barra */
+.bar{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px max(4vw,16px)}
+.bar b{font:700 16px "Inter Tight",Inter,sans-serif}
+#clock{font:800 24px "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;margin-left:auto}
+#clock.warn{color:#ff8a8f}
+.dots{display:flex;gap:4px}.dots i{width:28px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--bg) 35%,transparent)}.dots i.on{background:var(--bg)}.dots i.cur{background:#ff8a8f}
+/* práctica */
+.prac{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.sim{position:sticky;top:64px}
+.case{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.case div{background:var(--bg);border-radius:8px;padding:6px 10px}.case b{display:block;font:800 22px "Inter Tight",Inter,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}.case span{font-size:13px;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px;padding:0 10px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+input[type=range]{flex:1 1 160px;accent-color:var(--int);height:44px}
+#simt{font:700 18px "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:62px;text-align:right}
+.lh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0 4px;font-size:14px}
+.lh h3{margin:0}
+.pill{font:700 12px Inter;padding:3px 9px;border-radius:20px;color:#fff;white-space:nowrap}
+.cur{color:var(--mute);flex:1 1 200px}
+.sw{overflow-x:auto;border-radius:8px;background:var(--bg)}
+.sw svg{display:block;width:100%;min-width:760px;height:auto}
+svg text{font-family:Inter,sans-serif}
+#gw{background:var(--bg);border-radius:8px;margin-top:8px}#g{display:block;width:100%}
+.tabs{display:flex;gap:6px;margin-top:10px}
+/* secciones */
+.sec{background:var(--panel);border-radius:10px;padding:16px}
+.shead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+.lvl{font:800 26px "Inter Tight",Inter,sans-serif}
+.q{background:var(--bg);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.q .qt{font-weight:600;margin-bottom:8px}
+.q .pt{float:right;font-size:13px;color:var(--mute);margin-left:8px;white-space:nowrap}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:15px}
+.opt:hover{background:var(--panel)}.opt input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--ink)}
+.num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{width:140px}
+.cls td:nth-child(n+3){text-align:center;width:70px}.cls input{width:22px;height:22px;accent-color:var(--ink)}
+.nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:8px}
+.km{display:grid;gap:6px}
+.kitem{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:8px;padding:8px 10px;cursor:pointer;font-size:15px}
+.kitem input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--ink)}
+.kitem small{display:block;color:var(--mute);font-size:13px}
+.kitem .cost{margin-left:auto;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.live{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.live div{background:var(--bg);border-radius:8px;padding:8px 10px;border-left:5px solid var(--steel)}
+.live b{display:block;font:800 24px "Inter Tight",Inter,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.live span{font-size:13px;color:var(--mute)}
+.live .g{border-left-color:var(--ext)}.live .r{border-left-color:var(--int)}
+select.ph{min-width:150px}
+/* resultado */
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}
+.score{font:800 clamp(64px,9vw,110px)/1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.verd{display:inline-block;font:700 18px Inter;padding:6px 14px;border-radius:8px;color:#fff;margin:6px 0 12px}
+.lb{display:grid;grid-template-columns:110px minmax(0,1fr) 64px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.lb .trk{height:20px;background:var(--bg);border-radius:4px;overflow:hidden}.lb .trk i{display:block;height:100%;background:var(--ext)}
+.lb em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fb li{margin-bottom:6px;font-size:15px}.fb .x{color:var(--int);font-weight:700}.fb .v{color:var(--ext);font-weight:700}
+.cert{background:var(--bg);border:2px solid var(--ink);border-radius:10px;padding:18px 20px}
+.cert h2{font-size:24px}.cert table td{padding:5px 4px}
+.code{font:800 24px "Inter Tight",Inter,sans-serif;letter-spacing:.04em;white-space:nowrap}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.dlg>div{background:var(--bg);color:var(--ink);border-radius:12px;padding:20px;max-width:520px;width:100%}
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+footer a{color:var(--mute)}
+#printArea{display:none}
+@media(max-width:980px){.prac{grid-template-columns:1fr}.sim{position:static}.intro,.res{grid-template-columns:1fr}}
+@media(max-width:600px){.case{grid-template-columns:repeat(2,minmax(0,1fr))}.live{grid-template-columns:1fr}table{font-size:13px}th,td{padding:5px 3px}.lb{grid-template-columns:90px minmax(0,1fr) 56px}#clock{font-size:20px}}
+@media print{body>*{display:none!important}#printArea{display:block!important;color:#000;background:#fff}#printArea .cert{border-color:#000}}
+</style>
+</head>
+<body>
+
+<!-- INICIO -->
+<div id="vInicio">
+<header class="band top"><div class="wrap">
+  <h1>Práctica individual: SMED en la dobladora CNC</h1>
+  <p class="mute" style="margin-top:8px">Certificación Lean Tools · ABB MTY 1.0 · 30 minutos · calificación automática sobre 100 puntos</p>
+</div></header>
+<main class="band"><div class="wrap intro">
+  <section>
+    <h2>Instrucciones</h2>
+    <ol>
+      <li>Trabaja de forma <b>individual</b>. Puedes usar el simulador de la práctica y tus notas del curso.</li>
+      <li>Escribe tu nombre y tu número de empleado. El número genera <b>un caso único</b>: tus tiempos son distintos a los de tus compañeros.</li>
+      <li>La práctica tiene 6 secciones, una por nivel de la taxonomía de Bloom. Puedes avanzar y regresar entre secciones.</li>
+      <li>Tienes <b>30 minutos</b>. Al llegar a 0:00 la práctica se califica automáticamente con lo que hayas respondido.</li>
+      <li>Si se recarga la página, tus respuestas y el tiempo se conservan en este navegador.</li>
+      <li>Al terminar verás tu calificación y una constancia con código de verificación. Guárdala en PDF o toma una captura y envíala al facilitador.</li>
+    </ol>
+    <h3 style="margin-top:16px">Estructura y puntaje</h3>
+    <div class="scroll"><table class="blv"><thead><tr><th>Nivel</th><th>Qué harás</th><th class="n">Puntos</th><th class="n">Min</th></tr></thead><tbody id="blv"></tbody></table></div>
+    <p class="tiny" style="margin-top:8px">Calificación aprobatoria: <b id="minA"></b> puntos. Datos sintéticos con fines didácticos; no representan resultados reales de ABB.</p>
+  </section>
+  <section class="card">
+    <h2>Registro</h2>
+    <form id="fReg" class="form" novalidate>
+      <label class="f" for="iNom">Nombre completo<input id="iNom" type="text" autocomplete="name" maxlength="80"></label>
+      <label class="f" for="iEmp">Número de empleado<input id="iEmp" type="text" inputmode="numeric" maxlength="12" placeholder="Solo dígitos"></label>
+      <label class="f" for="iArea">Área<select id="iArea"><option value="">Selecciona…</option><option>Switchboards</option><option>Fabricación</option><option>ELDS</option><option>Otra</option></select></label>
+      <label class="chk" for="iOk"><input id="iOk" type="checkbox">Leí las instrucciones y realizaré la práctica de forma individual.</label>
+      <div class="err" id="eReg" role="status"></div>
+      <button class="go" type="submit" id="bIni">Iniciar práctica (30 min)</button>
+    </form>
+  </section>
+</div></main>
+</div>
+
+<!-- PRÁCTICA -->
+<div id="vPrac" class="hide">
+<div class="bar"><b id="who"></b><div class="dots" id="dots"></div><span id="clock">30:00</span></div>
+<main class="band"><div class="wrap prac">
+  <section class="sim card" aria-label="Simulador">
+    <h2>Tu caso: cambio de Ref A a Ref C</h2>
+    <div class="case" id="caseBox"></div>
+    <div class="ctl">
+      <button id="play" class="go">▶ Reproducir</button><button id="rst">Reiniciar</button>
+      <div class="seg" id="spd" aria-label="Velocidad"></div>
+      <input id="scrub" type="range" step="0.01" aria-label="Tiempo de simulación"><span id="simt">0:00</span>
+    </div>
+    <div class="lh"><h3>Método actual</h3><span class="pill" id="pA0"></span><span class="cur" id="cA0"></span></div>
+    <div class="sw"><svg id="sA0" viewBox="0 0 1000 184" role="img" aria-label="Dobladora, método actual"></svg></div>
+    <div id="laneD" class="hide">
+      <div class="lh"><h3>Tu diseño</h3><span class="pill" id="pD0"></span><span class="cur" id="cD0"></span></div>
+      <div class="sw"><svg id="sD0" viewBox="0 0 1000 184" role="img" aria-label="Dobladora, tu diseño"></svg></div>
+    </div>
+    <div class="tabs"><button id="tG" class="on">Línea de tiempo</button><button id="tH">Hoja de análisis</button></div>
+    <div id="gw"><svg id="g" role="img" aria-label="Línea de tiempo del cambio"></svg></div>
+    <div id="hw" class="hide scroll" style="background:var(--bg);border-radius:8px;margin-top:8px"><table><thead><tr><th class="n">#</th><th>Estación</th><th>Operación observada</th><th class="n">Min</th><th class="n">Acum.</th></tr></thead><tbody id="hoja"></tbody></table></div>
+    <p class="tiny" style="margin:8px 0 0">Tiempo 0 = última pieza buena de Ref A. La barra roja es el tiempo con la máquina parada.</p>
+  </section>
+  <section>
+    <div id="secs"></div>
+    <div class="nav"><button id="bPrev">← Anterior</button><button id="bNext" class="ok">Siguiente →</button><button id="bFin" class="go hide">Terminar y calificar</button></div>
+  </section>
+</div></main>
+</div>
+
+<!-- RESULTADO -->
+<div id="vRes" class="hide">
+<header class="band top"><div class="wrap"><h1>Resultado de la práctica SMED</h1><p class="mute" id="resWho" style="margin-top:8px"></p></div></header>
+<main class="band"><div class="wrap res">
+  <section>
+    <div class="score" id="rScore"></div>
+    <div class="verd" id="rVerd"></div>
+    <div id="rLv"></div>
+    <div class="ctl"><button class="go" id="bPrint">Guardar constancia en PDF</button><button id="bCopy">Copiar resumen</button><button id="bNew">Nuevo intento</button></div>
+    <div class="err" id="eRes" role="status"></div>
+    <div class="cert" id="cert"></div>
+  </section>
+  <section class="card">
+    <h2>Retroalimentación por reactivo</h2>
+    <ol class="fb" id="rFb"></ol>
+  </section>
+</div></main>
+</div>
+
+<!-- FACILITADOR -->
+<div id="vFac" class="hide">
+<header class="band top"><div class="wrap"><h1>Modo facilitador</h1><p class="mute" style="margin-top:8px">Clave de respuestas por número de empleado y verificación de constancias.</p></div></header>
+<main class="band"><div class="wrap">
+  <section class="card" id="facPin"><label class="f" for="iPin">PIN del facilitador<input id="iPin" type="password" autocomplete="off"></label><div class="ctl"><button class="go" id="bPin">Entrar</button><button id="bSalir">Volver a la práctica</button></div><div class="err" id="ePin" role="status"></div></section>
+  <div id="facBody" class="hide">
+    <section class="card"><h2>Clave de respuestas</h2><div class="ctl"><input id="fEmp" type="text" inputmode="numeric" placeholder="Número de empleado"><button class="ok" id="bKey">Generar clave</button></div><div id="fKey"></div></section>
+    <section class="card"><h2>Verificar constancia</h2><div class="ctl"><input id="vEmp" type="text" inputmode="numeric" placeholder="Núm. empleado"><input id="vSc" type="number" placeholder="Calificación" style="width:130px"><input id="vFe" type="text" placeholder="AAAA-MM-DD HH:MM" style="width:180px"><input id="vCo" type="text" placeholder="Código" style="width:140px"><button class="ok" id="bVer">Verificar</button></div><div class="err" id="vOut" role="status"></div></section>
+  </div>
+</div></main>
+</div>
+
+<footer class="band"><div class="wrap">
+  Práctica y simulador desarrollados por Jesús Vázquez Hernández, Ph.D. (2026) para la Certificación Lean Tools de ABB MTY 1.0. Datos sintéticos.<br>
+  © Copyright 2026 Jesús Vázquez Hernández, Ph.D. Confidential and Proprietary · <a href="https://www.linkedin.com/in/jvazquezh79">linkedin.com/in/jvazquezh79</a> · <a href="#facilitador">Facilitador</a><br>
+  Referencias: Shingo, S. (1985). <i>A revolution in manufacturing: The SMED system</i>. Productivity Press. · Braglia, M., Di Paco, F., Frosolini, M., &amp; Marrazzini, L. (2023). <i>Journal of Manufacturing Technology Management, 34</i>(9), 84–114. https://doi.org/10.1108/JMTM-12-2022-0430 · Krathwohl, D. R. (2002). A revision of Bloom's taxonomy: An overview. <i>Theory Into Practice, 41</i>(4), 212–218. https://doi.org/10.1207/s15430421tip4104_2
+</div></footer>
+<div id="printArea"></div>
+<div id="dlg" class="dlg hide" role="dialog" aria-modal="true"><div><h2 id="dT"></h2><p id="dP"></p><div class="ctl"><button class="go" id="dOk">Sí, calificar</button><button id="dNo">Seguir respondiendo</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r1=v=>Math.round(v*10)/10;
+const mxn=v=>'$'+Math.round(v).toLocaleString('es-MX');
+const fmt=m=>{const s=Math.round(Math.abs(m)*60);return(m<0?'-':'')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function fnv(s){let h=0x811c9dc5;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return h>>>0}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const MIN_APR=70,DUR=30,BUDGET=330000,META=10,PINH='1f0f85bc',SALT='ABB-SMED-JVH-2026';
+const LV=[['Recordar','Reconocer conceptos de SMED',10,3],['Comprender','Interpretar lo que muestra el simulador',15,4],['Aplicar','Calcular el tiempo y las pérdidas de tu caso',20,6],['Analizar','Clasificar tareas internas y externas',20,6],['Evaluar','Juzgar propuestas de mejora',15,4],['Crear','Rediseñar el cambio para cumplir la meta',20,7]];
+const TK=[
+ {n:'Buscar plano y programa CNC',st:'doc',t:'E',lo:2,hi:4,ph:'pre'},
+ {n:'Ir por herramental C al almacén',st:'rack',t:'E',lo:3,hi:5,ph:'pre',m:{h:'C',a:'holdC'}},
+ {n:'Retirar punzón y matriz de A',st:'machine',t:'I',lo:4,hi:6,ph:'paro',m:{h:'A',a:'holdA'}},
+ {n:'Llevar herramental A al almacén',st:'rack',t:'E',lo:2,hi:4,ph:'post',m:{h:'A',a:'rackA'}},
+ {n:'Buscar llaves y calibrador',st:'tool',t:'E',lo:2,hi:4,ph:'pre'},
+ {n:'Montar y alinear punzón y matriz C',st:'machine',t:'I',lo:6,hi:9,ph:'paro',m:{h:'C',a:'machine'}},
+ {n:'Cargar programa y ajustar topes traseros',st:'machine',t:'I',lo:4,hi:6,ph:'paro'},
+ {n:'Traer lámina para primera pieza',st:'mat',t:'E',lo:1,hi:3,ph:'pre'},
+ {n:'Doblez de prueba y ajuste de ángulo',st:'machine',t:'I',lo:6,hi:10,ph:'paro'},
+ {n:'Inspección de primera pieza (FAI)',st:'qc',t:'I',lo:3,hi:5,ph:'paro'}];
+const KM=[
+ {id:'k1',n:'Sujeción rápida hidráulica del punzón',e:'Racionalizar',task:2,to:1,cost:70000},
+ {id:'k2',n:'Herramental segmentado preajustado fuera de máquina',e:'Convertir',task:5,to:2,cost:110000},
+ {id:'k3',n:'Programa por DNC (Direct Numerical Control) y topes traseros automáticos',e:'Convertir',task:6,to:.5,cost:55000},
+ {id:'k4',n:'Medición de ángulo en línea, sin prueba y error',e:'Racionalizar',task:8,to:1,cost:140000},
+ {id:'k5',n:'Plantilla pasa/no pasa para la FAI',e:'Racionalizar',task:9,to:1,cost:25000},
+ {id:'k6',n:'Segundo técnico trabajando en paralelo durante el paro',e:'Racionalizar',mult:.65,cost:180000},
+ {id:'x1',n:'Eliminar la FAI para ahorrar tiempo',task:9,to:0,cost:0,bad:'Elimina la liberación de calidad de la primera pieza; no es una contramedida válida.'},
+ {id:'x2',n:'Duplicar el tamaño de lote para cambiar menos veces',cost:0,bad:'No reduce el tiempo de cambio y aumenta el inventario; contradice el propósito de SMED.'}];
+const STN={doc:'Plano / programa',tool:'Herramientas',rack:'Almacén herramental',mat:'Lámina',machine:'Dobladora',qc:'Inspección'};
+const PHN={pre:'Antes del paro',paro:'Durante el paro',post:'Después del paro'};
+
+/* ---------- caso por empleado ---------- */
+function design(cs,ph,ks){ // tiempo de paro de un diseño
+  const d=cs.d.map(v=>v);KM.forEach(k=>{if(ks[k.id]&&k.task!=null)d[k.task]=Math.min(d[k.task],k.to)});
+  let paro=0;TK.forEach((x,i)=>{const inParo=ph[i]==='paro'||x.t==='I';if(inParo)paro+=d[i]});
+  if(ks.k6)paro*=KM[5].mult;
+  const cost=KM.reduce((a,k)=>a+(ks[k.id]?k.cost:0),0);return{paro:r1(paro),cost,d};
+}
+function makeCase(id){
+  const r=rng(fnv('SMED-ABB|'+id));let cs;
+  for(let it=0;it<300;it++){
+    const d=TK.map(x=>x.lo+Math.floor(r()*(x.hi-x.lo+1)));
+    const cambios=8+Math.floor(r()*7),takt=60+10*Math.floor(r()*7);
+    const total=d.reduce((a,v)=>a+v,0),eSum=TK.reduce((a,x,i)=>a+(x.t==='E'?d[i]:0),0);
+    const ints=TK.map((x,i)=>x.t==='I'?d[i]:-1),mx=Math.max(...ints);if(ints.filter(v=>v===mx).length>1)continue;
+    const rat=KM.slice(0,5).map(k=>(d[k.task]-k.to)/k.cost*10000),rm=Math.max(...rat);if(rat.filter(v=>rm-v<.06).length>1)continue;
+    const ph=TK.map(x=>x.ph);let best=null;
+    for(let mask=0;mask<64;mask++){const ks={};KM.slice(0,6).forEach((k,j)=>{if(mask>>j&1)ks[k.id]=1});const o=design({d},ph,ks);if(o.cost<=BUDGET&&o.paro<=META&&(!best||o.cost<best.cost))best={ks,...o}}
+    if(!best)continue;
+    cs={id,d,cambios,takt,total,eSum,iSum:total-eSum,longest:ints.indexOf(mx),bestRatio:KM[rat.indexOf(rm)].id,rat,best};break;
+  }
+  const r2=rng(fnv('ORD|'+id));cs.order=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r2()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  return cs;
+}
+
+/* ---------- reactivos ---------- */
+function buildQ(cs){
+  const mc=(id,lv,pts,text,opts)=>{const o=cs.order(opts.length);return{id,lv,pts,type:'mc',text,opts:o.map(i=>opts[i]),ok:o.indexOf(0),okTxt:opts[0]}};
+  const ltxt=TK.map((x,i)=>(i+1)+'. '+x.n);
+  return[
+  mc('r1',0,5,'En SMED, una tarea interna es la que…',['Solo puede hacerse con la máquina parada','Realiza el personal de la planta y no un proveedor','Ocurre dentro de la celda de trabajo','No agrega valor al cliente']),
+  mc('r2',0,5,'¿Cuál es el orden correcto de las etapas de Shingo?',['Separar → Convertir → Racionalizar','Racionalizar → Separar → Convertir','Convertir → Separar → Racionalizar','Separar → Racionalizar → Convertir']),
+  mc('c1',1,5,'Según el simulador, ¿desde cuándo y hasta cuándo se mide el tiempo de cambio?',['Desde la última pieza buena de A hasta la primera pieza buena de C','Desde que se retira el herramental A hasta que se monta el C','Desde que llega el técnico hasta que se va','Desde que se para la máquina hasta que se enciende otra vez, aunque las piezas salgan malas']),
+  mc('c2',1,5,'«Buscar llaves y calibrador» ocurre hoy con la máquina parada. ¿Por qué se considera externa?',['Porque podría hacerse mientras la máquina sigue produciendo','Porque dura poco','Porque la realiza el técnico y no el operador','Porque no afecta la calidad de la pieza']),
+  mc('c3',1,5,'La dobladora es la restricción de Fabricación. ¿Qué representa la barra roja de la línea de tiempo?',['Capacidad perdida para todo el flujo: cada minuto de paro en la restricción es un minuto perdido de la planta','Tiempo de trabajo del técnico que se puede reasignar sin costo','Inventario en proceso acumulado frente a la máquina','Tiempo de traslado entre estaciones']),
+  {id:'a1',lv:2,pts:7,type:'num',text:'Con la hoja de análisis, ¿cuántos minutos dura hoy el cambio completo (máquina parada)?',unit:'min',ans:cs.total,tol:0},
+  {id:'a2',lv:2,pts:6,type:'num',text:`Con ${cs.cambios} cambios por semana, ¿cuántas horas de dobladora se pierden por semana en cambios? (un decimal)`,unit:'h',ans:r1(cs.total*cs.cambios/60),tol:.1},
+  {id:'a3',lv:2,pts:7,type:'num',text:`Con un takt de ${cs.takt} s por pieza, ¿cuántas piezas se dejan de producir por semana por los cambios? (entero)`,unit:'piezas',ans:Math.floor(cs.total*60*cs.cambios/cs.takt),tol:1},
+  {id:'n1',lv:3,pts:10,type:'cls',text:'Clasifica cada operación observada como Interna (I) o Externa (E).'},
+  {id:'n2',lv:3,pts:5,type:'sel',text:'¿Cuál es la tarea interna más larga de tu caso?',opts:ltxt,ans:cs.longest},
+  {id:'n3',lv:3,pts:5,type:'num',text:'¿Qué porcentaje del tiempo de paro actual corresponde a trabajo externo? (un decimal)',unit:'%',ans:r1(cs.eSum/cs.total*100),tol:1.5},
+  mc('e1',4,5,'Un supervisor afirma: «Para cumplir la meta basta con eliminar la inspección de primera pieza». ¿Cuál es la mejor evaluación?',['Incorrecto: la FAI es interna y necesaria; se racionaliza (p. ej., con plantilla), no se elimina','Correcto: la FAI no agrega valor, así que se elimina','Correcto, siempre que el operador tenga experiencia','Incorrecto: la FAI es externa y debe hacerse antes del paro']),
+  mc('e2',4,5,'Propuesta A: duplicar el lote para cambiar la mitad de veces. Propuesta B: aplicar SMED. ¿Cuál se alinea con Lean y por qué?',['B, porque reduce el tiempo de cambio y permite lotes más pequeños y mayor flexibilidad','A, porque reduce el número de cambios sin invertir','A y B son equivalentes porque ambas recuperan capacidad','Ninguna: el cambio de herramental es inevitable']),
+  {id:'e3',lv:4,pts:5,type:'mcK',text:'Con tus tiempos, ¿qué contramedida ahorra más minutos de paro por cada $10,000 MXN invertidos?',ans:cs.bestRatio},
+  {id:'cr',lv:5,pts:20,type:'design',text:'Rediseña el cambio.'}];
+}
+
+/* ---------- estado ---------- */
+let S=null,CS=null,Q=[],cur=0,tick=null;
+const save=()=>{try{localStorage.setItem('smedabb:'+S.id,JSON.stringify(S));localStorage.setItem('smedabb:last',S.id)}catch(e){}};
+const load=id=>{try{return JSON.parse(localStorage.getItem('smedabb:'+id)||'null')}catch(e){return null}};
+
+$('blv').innerHTML=LV.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td><td class="n">${l[2]}</td><td class="n">${l[3]}</td></tr>`).join('');
+$('minA').textContent=MIN_APR;
+
+$('fReg').addEventListener('submit',e=>{e.preventDefault();
+  const nom=$('iNom').value.trim().replace(/\s+/g,' '),emp=$('iEmp').value.trim(),area=$('iArea').value;
+  if(nom.length<5)return $('eReg').textContent='Escribe tu nombre completo.';
+  if(!/^\d{3,12}$/.test(emp))return $('eReg').textContent='El número de empleado debe tener de 3 a 12 dígitos.';
+  if(!area)return $('eReg').textContent='Selecciona tu área.';
+  if(!$('iOk').checked)return $('eReg').textContent='Confirma que leíste las instrucciones.';
+  const prev=load(emp);
+  if(prev&&!prev.done&&prev.name===nom){S=prev}else{S={name:nom,id:emp,area,start:Date.now(),ans:{},ph:TK.map(()=>'paro'),ks:{},done:false,attempt:(prev?prev.attempt||1:0)+1}}
+  save();startPractice();
+});
+
+function startPractice(){
+  CS=makeCase(S.id);Q=buildQ(CS);cur=S.sec||0;
+  $('vInicio').classList.add('hide');$('vRes').classList.add('hide');$('vPrac').classList.remove('hide');
+  $('who').textContent=S.name+' · '+S.id;
+  $('caseBox').innerHTML=[['Cambios por semana',CS.cambios],['Takt',CS.takt+' s'],['Meta de cambio','≤ '+META+' min'],['Presupuesto',mxn(BUDGET)]].map(([a,b])=>`<div><b>${esc(b)}</b><span>${a}</span></div>`).join('');
+  renderSecs();showSec(cur);compute();t=T0;draw();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlay(true);
+  clearInterval(tick);tick=setInterval(clock,500);clock();
+  requestAnimationFrame(()=>document.querySelectorAll('.sw').forEach(w=>{w.scrollLeft=(w.scrollWidth-w.clientWidth)*.62}));
+}
+function clock(){const left=DUR*60-(Date.now()-S.start)/1000;$('clock').textContent=fmt(Math.max(0,left)/60);$('clock').classList.toggle('warn',left<300);if(left<=0&&!S.done)finish(true)}
+
+/* ---------- render de secciones ---------- */
+function qHTML(q){
+  const a=S.ans[q.id];let h=`<div class="q" id="q_${q.id}"><div class="qt"><span class="pt">${q.pts} pts</span>${esc(q.text)}</div>`;
+  if(q.type==='mc')h+=q.opts.map((o,i)=>`<label class="opt"><input type="radio" name="${q.id}" value="${i}"${a===i?' checked':''}>${esc(o)}</label>`).join('');
+  if(q.type==='mcK')h+=CS.order(5).map(i=>KM[i]).map(k=>`<label class="opt"><input type="radio" name="${q.id}" value="${k.id}"${a===k.id?' checked':''}>${esc(k.n)} <span class="mute">· ${mxn(k.cost)} · deja «${esc(TK[k.task].n)}» en ${k.to} min</span></label>`).join('');
+  if(q.type==='num')h+=`<div class="num"><input type="number" step="any" inputmode="decimal" data-q="${q.id}" value="${a??''}" aria-label="Respuesta"><span>${esc(q.unit)}</span></div>`;
+  if(q.type==='sel')h+=`<select data-q="${q.id}" aria-label="Tarea"><option value="">Selecciona…</option>${q.opts.map((o,i)=>`<option value="${i}"${a===i?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  if(q.type==='cls')h+=`<div class="scroll"><table class="cls"><thead><tr><th>#</th><th>Operación</th><th>Interna</th><th>Externa</th></tr></thead><tbody>${TK.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td><input type="radio" name="n1_${i}" value="I" aria-label="Interna"${a&&a[i]==='I'?' checked':''}></td><td><input type="radio" name="n1_${i}" value="E" aria-label="Externa"${a&&a[i]==='E'?' checked':''}></td></tr>`).join('')}</tbody></table></div>`;
+  if(q.type==='design')h+=designHTML();
+  return h+'</div>';
+}
+function designHTML(){
+  return `<p class="tiny" style="margin:0 0 8px">1) Ubica cada operación antes, durante o después del paro. 2) Elige contramedidas sin exceder el presupuesto. El simulador muestra tu diseño en vivo. Una tarea interna no puede salir del paro: si la mueves, se sigue contando dentro del paro.</p>
+  <div class="scroll"><table><thead><tr><th>#</th><th>Operación</th><th class="n">Min</th><th>¿Cuándo se hace?</th></tr></thead><tbody>${TK.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td class="n">${CS.d[i]}</td><td><select class="ph" data-ph="${i}" aria-label="Fase de la tarea ${i+1}">${Object.entries(PHN).map(([k,v])=>`<option value="${k}"${S.ph[i]===k?' selected':''}>${v}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
+  <h3 style="margin-top:12px">Contramedidas</h3><div class="km">${KM.map(k=>`<label class="kitem"><input type="checkbox" data-k="${k.id}"${S.ks[k.id]?' checked':''}><span>${esc(k.n)}<small>${k.e?esc(k.e)+' · ':''}${k.mult?'Reduce 35 % todo el tiempo de paro':k.task!=null?'«'+esc(TK[k.task].n)+'» pasa a '+k.to+' min':'Se hace la mitad de cambios por semana'}</small></span><span class="cost">${mxn(k.cost)}</span></label>`).join('')}</div>
+  <div class="live" id="live"></div>`;
+}
+function renderSecs(){
+  $('secs').innerHTML=LV.map((l,s)=>`<section class="sec hide" data-s="${s}"><div class="shead"><span class="lvl">${s+1}. ${l[0]}</span><span class="mute">${l[1]} · ${l[2]} pts · ~${l[3]} min</span></div>${Q.filter(q=>q.lv===s).map(qHTML).join('')}</section>`).join('');
+  $('dots').innerHTML=LV.map((l,s)=>`<i title="${l[0]}"></i>`).join('');
+  $('secs').onchange=onAns;$('secs').oninput=onAns;liveDesign();
+}
+function onAns(e){
+  const el=e.target;if(S.done)return;
+  if(el.type==='radio'&&el.name.startsWith('n1_')){const i=+el.name.slice(3);S.ans.n1=S.ans.n1||Array(10).fill(null);S.ans.n1[i]=el.value}
+  else if(el.type==='radio'){const q=Q.find(x=>x.id===el.name);S.ans[el.name]=q.type==='mcK'?el.value:+el.value}
+  else if(el.dataset.q){S.ans[el.dataset.q]=el.value===''?null:(el.tagName==='SELECT'?+el.value:+el.value)}
+  else if(el.dataset.ph){S.ph[+el.dataset.ph]=el.value;liveDesign()}
+  else if(el.dataset.k){S.ks[el.dataset.k]=el.checked;liveDesign()}
+  save();dots();
+}
+function liveDesign(){
+  if(!$('live'))return;const o=design(CS,S.ph,S.ks),okB=o.cost<=BUDGET,okM=o.paro<=META;
+  $('live').innerHTML=`<div class="${okM?'g':'r'}"><b>${o.paro} min</b><span>Paro con tu diseño (meta ≤ ${META})</span></div><div class="${okB?'g':'r'}"><b>${mxn(o.cost)}</b><span>Inversión (presupuesto ${mxn(BUDGET)})</span></div><div><b>${r1(CS.total-o.paro)} min</b><span>Ahorro por cambio</span></div>`;
+  compute();draw();
+}
+function answered(s){return Q.filter(q=>q.lv===s).every(q=>q.type==='design'?true:q.type==='cls'?(S.ans.n1||[]).filter(Boolean).length===10:S.ans[q.id]!=null&&S.ans[q.id]!=='')}
+function dots(){[...$('dots').children].forEach((d,s)=>d.className=s===cur?'cur':answered(s)?'on':'')}
+function showSec(s){cur=Math.max(0,Math.min(5,s));S.sec=cur;save();
+  document.querySelectorAll('.sec').forEach(x=>x.classList.toggle('hide',+x.dataset.s!==cur));
+  $('bPrev').disabled=cur===0;$('bNext').classList.toggle('hide',cur===5);$('bFin').classList.toggle('hide',cur!==5);
+  $('laneD').classList.toggle('hide',cur!==5);dots();compute();draw();
+  if(innerWidth<980)document.querySelector(`.sec[data-s="${cur}"]`).scrollIntoView({block:'start'});
+}
+$('bPrev').addEventListener('click',()=>showSec(cur-1));$('bNext').addEventListener('click',()=>showSec(cur+1));
+$('bFin').addEventListener('click',()=>{const miss=LV.map((l,s)=>answered(s)?null:l[0]).filter(Boolean);
+  $('dT').textContent='¿Terminar y calificar?';$('dP').textContent=(miss.length?'Secciones con reactivos sin responder: '+miss.join(', ')+'. ':'')+'Después de calificar ya no podrás cambiar tus respuestas.';$('dlg').classList.remove('hide');$('dOk').focus()});
+$('dNo').addEventListener('click',()=>$('dlg').classList.add('hide'));
+$('dOk').addEventListener('click',()=>{$('dlg').classList.add('hide');finish(false)});
+
+/* ---------- calificación ---------- */
+function grade(){
+  const items=[];
+  for(const q of Q){const a=S.ans[q.id];let pts=0,ok='',got='';
+    if(q.type==='mc'){pts=a===q.ok?q.pts:0;ok=q.okTxt;got=a==null?'Sin respuesta':q.opts[a]}
+    else if(q.type==='mcK'){const k=KM.find(x=>x.id===q.ans);pts=a===q.ans?q.pts:0;ok=k.n;got=a?KM.find(x=>x.id===a).n:'Sin respuesta'}
+    else if(q.type==='num'){const v=a==null||a===''?NaN:+a;pts=Math.abs(v-q.ans)<=q.tol+1e-9?q.pts:0;ok=q.ans+' '+q.unit;got=isNaN(v)?'Sin respuesta':v+' '+q.unit}
+    else if(q.type==='sel'){pts=a===q.ans?q.pts:0;ok=q.opts[q.ans];got=a==null?'Sin respuesta':q.opts[a]}
+    else if(q.type==='cls'){const arr=a||[];let c=0;TK.forEach((x,i)=>{if(arr[i]===x.t)c++});pts=c;ok='I: '+TK.map((x,i)=>x.t==='I'?i+1:null).filter(Boolean).join(', ')+' · E: '+TK.map((x,i)=>x.t==='E'?i+1:null).filter(Boolean).join(', ');got=c+' de 10 correctas'}
+    else if(q.type==='design'){const ks={...S.ks};delete ks.x1;const o=design(CS,S.ph,ks),inB=o.cost<=BUDGET;let pl=0;TK.forEach((x,i)=>{if(x.t==='E'&&S.ph[i]===x.ph)pl+=2});const any=KM.some(k=>S.ks[k.id]);
+      const mp=!inB?0:o.paro<=META?6:o.paro<=META+3?3:0,bp=inB&&any?2:0,pp=any&&!(S.ks.x1||S.ks.x2)?2:0;pts=pl+mp+bp+pp;
+      ok=`Externas 1, 2, 5 y 8 antes del paro; 4 después; internas dentro. Un diseño válido: ${Object.keys(CS.best.ks).map(k=>k.toUpperCase()).join(' + ')} → ${CS.best.paro} min por ${mxn(CS.best.cost)}.`;
+      got=`Ubicación de externas ${pl}/10 · paro ${o.paro} min${S.ks.x1?' (sin contar la eliminación de la FAI)':''} → ${mp}/6 · presupuesto ${mxn(o.cost)} → ${bp}/2 · principios ${pp}/2`+(S.ks.x1||S.ks.x2?' · '+[S.ks.x1&&KM[6].bad,S.ks.x2&&KM[7].bad].filter(Boolean).join(' '):'')}
+    items.push({q,pts,ok,got})}
+  const byLv=LV.map((l,s)=>items.filter(x=>x.q.lv===s).reduce((a,x)=>a+x.pts,0));
+  return{items,byLv,total:Math.round(byLv.reduce((a,v)=>a+v,0))};
+}
+const pad=n=>String(n).padStart(2,'0');
+const stamp=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const vcode=(id,sc,fe)=>{const h=fnv(SALT+'|'+id+'|'+sc+'|'+fe).toString(16).toUpperCase().padStart(8,'0');return h.slice(0,4)+'-'+h.slice(4)};
+function finish(auto){
+  if(S.done)return;setPlay(false);clearInterval(tick);const G=grade(),end=new Date();
+  S.done=true;S.result={total:G.total,byLv:G.byLv,fecha:stamp(end),min:Math.min(DUR,Math.ceil((end-S.start)/60000)),auto,code:vcode(S.id,G.total,stamp(end))};save();showResult(G);
+}
+function showResult(G){
+  G=G||grade();const R=S.result,ap=R.total>=MIN_APR;
+  $('vPrac').classList.add('hide');$('vInicio').classList.add('hide');$('vRes').classList.remove('hide');window.scrollTo(0,0);
+  $('resWho').textContent=`${S.name} · Empleado ${S.id} · ${S.area} · ${R.fecha}${R.auto?' · calificada al terminar el tiempo':''}`;
+  $('rScore').textContent=R.total+' / 100';$('rVerd').textContent=ap?'Acredita':'No acredita';$('rVerd').style.background=ap?'var(--ext)':'var(--int)';
+  $('rLv').innerHTML=LV.map((l,s)=>`<div class="lb"><span>${l[0]}</span><div class="trk"><i style="width:${R.byLv[s]/l[2]*100}%"></i></div><em>${R.byLv[s]} / ${l[2]}</em></div>`).join('');
+  $('rFb').innerHTML=G.items.map(x=>`<li><span class="${x.pts>=x.q.pts?'v':'x'}">${r1(x.pts)}/${x.q.pts}</span> · [${LV[x.q.lv][0]}] ${esc(x.q.text)}<br><span class="mute">Tu respuesta: ${esc(x.got)}</span>${x.pts<x.q.pts?`<br>Respuesta esperada: ${esc(x.ok)}`:''}</li>`).join('');
+  $('cert').innerHTML=`<h2>Constancia de práctica · SMED</h2><p class="mute">Certificación Lean Tools · ABB MTY 1.0</p><table><tbody>
+   <tr><td>Participante</td><td><b>${esc(S.name)}</b></td></tr><tr><td>Número de empleado</td><td>${esc(S.id)}</td></tr><tr><td>Área</td><td>${esc(S.area)}</td></tr>
+   <tr><td>Fecha y hora</td><td>${esc(R.fecha)}</td></tr><tr><td>Duración</td><td>${R.min} min${R.auto?' (tiempo agotado)':''}</td></tr><tr><td>Intento</td><td>${S.attempt||1}</td></tr>
+   ${LV.map((l,s)=>`<tr><td>${l[0]}</td><td>${R.byLv[s]} / ${l[2]}</td></tr>`).join('')}
+   <tr><td><b>Calificación</b></td><td><b>${R.total} / 100 · ${ap?'Acredita':'No acredita'}</b></td></tr></tbody></table>
+   <p style="margin-top:12px">Código de verificación: <span class="code">${R.code}</span></p>
+   <p class="tiny">Práctica desarrollada por Jesús Vázquez Hernández, Ph.D. (2026). © Copyright 2026 Jesús Vázquez Hernández, Ph.D. Confidential and Proprietary.</p>`;
+  $('printArea').innerHTML=`<div class="cert" style="max-width:720px;margin:24px auto;font-family:Inter,sans-serif">${$('cert').innerHTML}</div>`;
+}
+$('bPrint').addEventListener('click',()=>{try{window.print()}catch(e){$('eRes').textContent='Tu navegador no permite imprimir aquí; toma una captura de la constancia.'}});
+$('bCopy').addEventListener('click',()=>{const R=S.result;const txt=`Práctica SMED · ABB MTY 1.0\n${S.name} · Empleado ${S.id} · ${S.area}\n${R.fecha} · ${R.min} min · Intento ${S.attempt||1}\n`+LV.map((l,s)=>`${l[0]}: ${R.byLv[s]}/${l[2]}`).join('\n')+`\nCalificación: ${R.total}/100\nCódigo: ${R.code}`;
+  navigator.clipboard.writeText(txt).then(()=>$('eRes').textContent='Resumen copiado.',()=>$('eRes').textContent='No se pudo copiar; toma una captura.')});
+$('bNew').addEventListener('click',()=>{$('vRes').classList.add('hide');$('vInicio').classList.remove('hide');$('iNom').value=S.name;$('iEmp').value=S.id;$('iArea').value=S.area;$('iOk').checked=false;$('eReg').textContent='Se iniciará un nuevo intento con el mismo caso.';S=null;window.scrollTo(0,0)});
+
+/* ---------- simulador ---------- */
+const X={doc:70,tool:175,rack:290,mat:400,machine:650,qc:935,home:600};
+const P={machine:[650,96],rackA:[290,47],rackC:[290,87],cartA:[500,117],cartC:[542,117],benchA:[500,141],benchC:[545,141]};
+const pos=(a,aft)=>P[a==='holdA'?(aft?'cartA':'benchA'):a==='holdC'?(aft?'cartC':'benchC'):a]||P.machine;
+let L={},t=0,T0=-6,T1=40,playing=false,speed=60,last=0,tab='g';
+function lane(d,ph,mult){
+  const ts=TK.map((x,i)=>({...x,i,dur:d[i],f:x.t==='I'?'paro':ph[i]}));const f=k=>ts.filter(x=>x.f===k);
+  f('paro').forEach(x=>x.dur*=mult);
+  let c=-f('pre').reduce((a,x)=>a+x.dur,0);f('pre').forEach(x=>{x.s=c;c+=x.dur;x.e=c});
+  c=0;f('paro').forEach(x=>{x.s=c;c+=x.dur;x.e=c});const rs=c;f('post').forEach(x=>{x.s=c;c+=x.dur;x.e=c});
+  return{ts:ts.filter(x=>x.dur>0),rs,seq:ts.filter(x=>x.dur>0).sort((a,b)=>a.s-b.s)};
+}
+function compute(){
+  if(!CS)return;L.a=lane(CS.d,TK.map(()=>'paro'),1);
+  const o=design(CS,S.ph,S.ks);L.d=lane(o.d,S.ph,S.ks.k6?KM[5].mult:1);
+  const ls=cur===5?[L.a,L.d]:[L.a],all=ls.flatMap(l=>l.ts);
+  T0=Math.floor(Math.min(0,...all.map(x=>x.s)))-2;T1=Math.ceil(Math.max(...ls.map(l=>l.rs),...all.map(x=>x.e)))+3;
+  $('scrub').min=T0;$('scrub').max=T1;t=Math.max(T0,Math.min(t,T1));
+}
+function op(l,tt){const q=l.seq;
+  for(let j=0;j<q.length;j++){const x=q[j];if(tt>=x.s&&tt<x.e){const px=X[j?q[j-1].st:'home'],cx=X[x.st],w=px===cx?0:Math.min(.6,.3*x.dur);
+    if(tt-x.s<w)return{x:px+(cx-px)*(tt-x.s)/w,walk:1,task:x};return{x:cx,work:1,task:x}}}
+  if(!q.length||tt<q[0].s)return{x:X.home};const lt=q[q.length-1];
+  if(tt>=lt.e){const p=Math.min(1,(tt-lt.e)/.6);return{x:X[lt.st]+(X.home-X[lt.st])*p,walk:p<1}}
+  let pv=q[0];for(const x of q)if(x.e<=tt)pv=x;return{x:X[pv.st]};
+}
+function tool(l,id,tt,aft){let cur='';cur=id==='A'?'machine':'rackC';
+  for(const x of l.seq){if(!x.m||x.m.h!==id)continue;if(tt<x.s)break;
+    if(tt<x.e){const p=(tt-x.s)/x.dur,a=pos(cur,aft),b=pos(x.m.a,aft);return{x:a[0]+(b[0]-a[0])*p,y:a[1]+(b[1]-a[1])*p,at:false}}cur=x.m.a}
+  const p=pos(cur,aft);return{x:p[0],y:p[1],at:cur==='machine'};
+}
+function scene(svg,l,tt,aft,pre){
+  const run=tt<0||tt>=l.rs,o=op(l,tt),tk=CS.takt/60;let s='';
+  const lab=(x,txt)=>{s+=`<text x="${x}" y="178" text-anchor="middle" font-size="14" fill="var(--mute)">${txt}</text>`};
+  s+=`<rect x="0" y="152" width="1000" height="32" fill="var(--floor)"/><rect x="0" y="150" width="1000" height="3" fill="var(--steelD)"/>`;
+  s+=`<rect x="40" y="40" width="60" height="70" rx="4" fill="var(--panel)" stroke="var(--line)"/>${[0,1,2,3].map(i=>`<rect x="49" y="${50+i*14}" width="${i%2?30:42}" height="6" rx="2" fill="var(--steel)"/>`).join('')}<rect x="68" y="110" width="4" height="40" fill="var(--steelD)"/>`;lab(70,'Planos');
+  s+=`<rect x="150" y="118" width="50" height="32" rx="3" fill="var(--steel)"/><rect x="150" y="112" width="50" height="8" rx="2" fill="var(--steelD)"/>`;lab(175,'Herramientas');
+  s+=`<rect x="256" y="20" width="5" height="130" fill="var(--steelD)"/><rect x="319" y="20" width="5" height="130" fill="var(--steelD)"/>${[57,97,137].map(y=>`<rect x="256" y="${y}" width="68" height="5" fill="var(--steelD)"/>`).join('')}`;lab(290,'Almacén');
+  s+=`${[0,1,2,3,4].map(i=>`<rect x="${372-i}" y="${140-i*5}" width="56" height="4" rx="1" fill="var(--steel)"/>`).join('')}<rect x="368" y="144" width="64" height="6" fill="var(--steelD)"/>`;lab(400,'Lámina');
+  if(aft){s+=`<rect x="478" y="127" width="86" height="7" rx="2" fill="var(--steelD)"/><circle cx="488" cy="145" r="6" fill="var(--ink)"/><circle cx="554" cy="145" r="6" fill="var(--ink)"/>`;lab(521,'Carro')}else{s+=`<rect x="478" y="146" width="88" height="5" fill="#a7743a"/>`;lab(521,'Tarima')}
+  const bob=run?(1-Math.cos(2*Math.PI*tt/tk))/2*14:0,TA=tool(l,'A',tt,aft),TC=tool(l,'C',tt,aft),mt=TA.at?'A':TC.at?'C':'';
+  s+=`<rect x="596" y="12" width="108" height="14" rx="3" fill="var(--steel)"/><rect x="598" y="24" width="14" height="126" fill="var(--steel)"/><rect x="688" y="24" width="14" height="126" fill="var(--steel)"/><rect x="612" y="${30+bob}" width="76" height="30" rx="2" fill="var(--steelD)"/>`;
+  if(mt)s+=`<path d="M630 ${60+bob}h40l-14 14h-12z" fill="var(--${mt})"/><rect x="624" y="104" width="52" height="12" rx="1" fill="var(--${mt})"/>`;
+  s+=`<rect x="606" y="116" width="88" height="34" rx="2" fill="var(--steel)"/>`;
+  const blink=!run&&Math.floor(tt*2)%2?' opacity=".35"':'';s+=`<rect x="714" y="10" width="4" height="34" fill="var(--steelD)"/><circle cx="716" cy="12" r="8" fill="var(--${run?'ext':'int'})"${blink}/>`;lab(650,'Dobladora CNC');
+  s+=`<rect x="708" y="130" width="196" height="7" rx="3" fill="var(--steelD)"/>${[0,1,2,3,4].map(i=>`<circle cx="${722+i*42}" cy="142" r="5" fill="var(--steel)"/>`).join('')}`;lab(806,'Transportador');
+  for(const[a,b,r]of[[T0-3,0,'A'],[l.rs,T1+3,'C']])for(let tp=a;tp<b&&tp<=tt;tp+=tk){const x=712+(tt-tp)*95;if(x<888)s+=`<rect x="${x}" y="118" width="18" height="12" rx="2" fill="var(--${r})"/>`}
+  s+=`<rect x="908" y="116" width="58" height="6" fill="var(--steelD)"/><rect x="912" y="122" width="5" height="28" fill="var(--steelD)"/><rect x="957" y="122" width="5" height="28" fill="var(--steelD)"/>`;lab(935,'Inspección');
+  const blk=(T,id)=>`<rect x="${T.x-19}" y="${T.y-10}" width="38" height="20" rx="3" fill="var(--${id})"/><text x="${T.x}" y="${T.y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${id}</text>`;
+  if(!TA.at)s+=blk(TA,'A');if(!TC.at)s+=blk(TC,'C');
+  const x=o.x,sw=o.walk?Math.sin(tt*60*1.7)*7:0,arm=o.work?Math.sin(tt*60*2.4)*4:0,col=!o.task?'var(--steelD)':aft?(o.task.f==='paro'?'var(--int)':'var(--ext)'):'var(--tgt)';
+  s+=`<g><line x1="${x}" y1="128" x2="${x-sw}" y2="150" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><line x1="${x}" y1="128" x2="${x+sw}" y2="150" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><rect x="${x-7}" y="100" width="14" height="30" rx="5" fill="${col}"/><line x1="${x}" y1="107" x2="${x+11}" y2="${116+arm}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><circle cx="${x}" cy="91" r="7" fill="#e6bf98"/><path d="M${x-9} 89a9 9 0 0 1 18 0z" fill="var(--tgt)"/></g>`;
+  svg.innerHTML=s;
+  const p=$('p'+pre),c=$('c'+pre);p.textContent=run?'Máquina en marcha':'Máquina parada · '+fmt(Math.min(tt,l.rs))+' / '+fmt(l.rs);p.style.background=run?'var(--ext)':'var(--int)';
+  c.textContent=o.task?(o.task.i+1)+'. '+o.task.n:(run?'Produciendo':'En espera');
+}
+function gantt(tt){if(!L.a)return;
+  const g=$('g'),W=$('gw').clientWidth||700,nar=W<560,x0=nar?120:220,x1=W-12,RH=18,ls=cur===5?[['a','Actual'],['d','Tu diseño']]:[['a','Actual']];
+  const sx=v=>x0+(v-T0)/(T1-T0)*(x1-x0);let s='',y=4;
+  const H=4+ls.reduce((a,[k])=>a+30+L[k].ts.length*RH+6,0)+44,yb=H-38;g.setAttribute('height',H);g.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const st=(T1-T0)>40?(nar?10:5):(nar?4:2);
+  for(let v=Math.ceil(T0/st)*st;v<=T1;v+=st)s+=`<line x1="${sx(v)}" x2="${sx(v)}" y1="2" y2="${yb}" stroke="var(--line)" stroke-width="${v?1:2}"/><text x="${sx(v)}" y="${yb+16}" text-anchor="middle" font-size="13" fill="var(--mute)">${v}</text>`;
+  s+=`<text x="${x0}" y="${yb+33}" font-size="13" fill="var(--mute)">Minutos</text>`;
+  ls.forEach(([k,nm])=>{const l=L[k];
+    s+=`<text x="4" y="${y+18}" font-size="15" font-weight="700" fill="var(--ink)">${nm}</text><rect x="${sx(T0)}" y="${y+4}" width="${sx(0)-sx(T0)}" height="18" fill="var(--extS)"/><rect x="${sx(0)}" y="${y+4}" width="${Math.max(1,sx(l.rs)-sx(0))}" height="18" fill="var(--int)"/><rect x="${sx(l.rs)}" y="${y+4}" width="${sx(T1)-sx(l.rs)}" height="18" fill="var(--extS)"/>`;
+    const lw=sx(l.rs)-sx(0);s+=lw>80?`<text x="${(sx(0)+sx(l.rs))/2}" y="${y+18}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Paro ${r1(l.rs)} min</text>`:`<text x="${sx(l.rs)+6}" y="${y+18}" font-size="13" font-weight="700" fill="var(--int)">Paro ${r1(l.rs)} min</text>`;
+    y+=30;l.ts.forEach(x=>{const c=k==='a'?'tgt':x.f==='paro'?'int':'ext',pr=Math.max(0,Math.min(1,(tt-x.s)/x.dur)),act=tt>=x.s&&tt<x.e,w=Math.max(2,sx(x.e)-sx(x.s)-1),nm2=(x.i+1)+'. '+x.n,mx=nar?14:28;
+      s+=`<text x="4" y="${y+13}" font-size="13" fill="${act?'var(--ink)':'var(--mute)'}" font-weight="${act?700:400}">${esc(nm2.length>mx?nm2.slice(0,mx-1)+'…':nm2)}</text><rect x="${sx(x.s)}" y="${y+3}" width="${w}" height="${RH-6}" rx="2" fill="var(--${c}S)"/>`;
+      if(pr>0)s+=`<rect x="${sx(x.s)}" y="${y+3}" width="${w*pr}" height="${RH-6}" rx="2" fill="var(--${c})"/>`;y+=RH});y+=6});
+  const tx=sx(META);if(cur===5)s+=`<line x1="${tx}" x2="${tx}" y1="2" y2="${yb}" stroke="var(--tgt)" stroke-width="2" stroke-dasharray="6 4"/><text x="${tx+5}" y="${yb-6}" font-size="13" font-weight="700" fill="var(--tgt)">Meta ${META} min</text>`;
+  const cx=sx(tt);s+=`<line x1="${cx}" x2="${cx}" y1="0" y2="${yb}" stroke="var(--ink)" stroke-width="2"/>`;g.innerHTML=s;
+}
+function hoja(){let c=0;$('hoja').innerHTML=TK.map((x,i)=>{c+=CS.d[i];return`<tr><td class="n">${i+1}</td><td>${esc(STN[x.st])}</td><td>${esc(x.n)}</td><td class="n">${CS.d[i]}</td><td class="n">${c}</td></tr>`}).join('')}
+function draw(){if(!CS||$('vPrac').classList.contains('hide'))return;scene($('sA0'),L.a,t,false,'A0');if(cur===5)scene($('sD0'),L.d,t,true,'D0');gantt(t);$('scrub').value=t;$('simt').textContent=fmt(t)}
+function loop(ts){if(!playing)return;const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;t+=dt*speed/60;if(t>=T1){t=T1;setPlay(false)}draw();if(playing)requestAnimationFrame(loop)}
+function setPlay(v){playing=v;last=0;$('play').textContent=v?'❚❚ Pausa':'▶ Reproducir';if(v){if(t>=T1)t=T0;requestAnimationFrame(loop)}}
+$('spd').innerHTML=[30,60,120,240].map(v=>`<button data-v="${v}">x${v}</button>`).join('');
+const spd=()=>$('spd').querySelectorAll('button').forEach(b=>b.className=+b.dataset.v===speed?'on':'');spd();
+$('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(b){speed=+b.dataset.v;spd()}});
+$('play').addEventListener('click',()=>setPlay(!playing));$('rst').addEventListener('click',()=>{setPlay(false);t=T0;draw()});
+$('scrub').addEventListener('input',e=>{t=+e.target.value;draw()});
+$('tG').addEventListener('click',()=>{$('tG').className='on';$('tH').className='';$('gw').classList.remove('hide');$('hw').classList.add('hide');draw()});
+$('tH').addEventListener('click',()=>{$('tH').className='on';$('tG').className='';$('hw').classList.remove('hide');$('gw').classList.add('hide');hoja()});
+const gro=new ResizeObserver(()=>{if(CS)gantt(t)});gro.observe($('gw'));
+
+/* ---------- facilitador ---------- */
+function route(){const fac=location.hash==='#facilitador';
+  if(fac){['vInicio','vPrac','vRes'].forEach(v=>$(v).classList.add('hide'));$('vFac').classList.remove('hide');setPlay(false)}
+  else{$('vFac').classList.add('hide');if(S&&S.done)showResult();else if(S)$('vPrac').classList.remove('hide');else $('vInicio').classList.remove('hide')}}
+addEventListener('hashchange',route);
+$('bSalir').addEventListener('click',()=>{location.hash='';route()});
+$('bPin').addEventListener('click',()=>{if(fnv($('iPin').value).toString(16)===PINH){$('facPin').classList.add('hide');$('facBody').classList.remove('hide')}else $('ePin').textContent='PIN incorrecto.'});
+$('bKey').addEventListener('click',()=>{const id=$('fEmp').value.trim();if(!/^\d{3,12}$/.test(id))return $('fKey').innerHTML='<p class="err">Número no válido.</p>';
+  const cs=makeCase(id),q=buildQ(cs);
+  $('fKey').innerHTML=`<p>Cambios/semana ${cs.cambios} · takt ${cs.takt} s · tiempos: ${cs.d.join(', ')} min</p><div class="scroll"><table><tbody>${q.map(x=>`<tr><td>${x.id.toUpperCase()}</td><td>${esc(x.text)}</td><td><b>${esc(x.type==='mc'?x.okTxt:x.type==='mcK'?KM.find(k=>k.id===x.ans).n:x.type==='num'?x.ans+' '+x.unit+' (±'+x.tol+')':x.type==='sel'?x.opts[x.ans]:x.type==='cls'?'I: 3, 6, 7, 9, 10 · E: 1, 2, 4, 5, 8':'Externas 1, 2, 5, 8 antes; 4 después. Diseño válido: '+Object.keys(cs.best.ks).map(k=>k.toUpperCase()).join(' + ')+' → '+cs.best.paro+' min, '+mxn(cs.best.cost))}</b></td></tr>`).join('')}</tbody></table></div>`});
+$('bVer').addEventListener('click',()=>{const c=vcode($('vEmp').value.trim(),+$('vSc').value,$('vFe').value.trim());const ok=c===$('vCo').value.trim().toUpperCase();$('vOut').textContent=ok?'✓ Constancia válida.':'✗ No coincide. Revisa número de empleado, calificación y fecha exactamente como aparecen.';$('vOut').style.color=ok?'var(--ext)':'var(--int)'});
+
+/* ---------- arranque ---------- */
+(()=>{let id=null;try{id=localStorage.getItem('smedabb:last')}catch(e){}const s=id?load(id):null;
+  if(s){S=s;if(s.done){CS=makeCase(S.id);Q=buildQ(CS)}else{startPractice()}}route()})();
+}
+</script>
+</body>
+</html>

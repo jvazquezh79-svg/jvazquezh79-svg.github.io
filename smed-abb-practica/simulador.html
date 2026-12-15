@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador SMED ABB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: shop-floor training board for a Lean Tools certification, factual and classroom-ready
+   IDEA the changeover control board beside a CNC press brake: the same machine, Before and After, running side by side
+   PICTURE two live press-brake scenes (setter, tooling A/C, cart, conveyor) + a live Gantt with red Internal / green External
+   COLOUR white ground, ink, alarm red = Internal (machine stopped), green = External, amber tooling A, teal tooling C, blue target
+   TYPE Inter Tight display + Inter text
+   LAYOUT laptop: title + big result + controls, two scenes full width, Gantt, then KPI | waterfall, sheet | kaizen; phone: stacked, scenes scroll sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101317);--panel:light-dark(#f3f5f7,#181d22);--ink:light-dark(#14181d,#eef1f4);--mute:light-dark(#56616c,#9ca7b1);--line:light-dark(#d8dde2,#2d343b);
+--int:#e3121b;--intS:light-dark(#fbd3d5,#4a1619);--ext:#11a04f;--extS:light-dark(#cdeedb,#133a24);--tgt:light-dark(#1b5fd1,#79adff);--A:#f29d0c;--C:#0ea3a3;
+--steel:light-dark(#a3adb6,#56606a);--steelD:light-dark(#5e6a75,#87929c);--floor:light-dark(#e8ecef,#1f252b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,2.6vw,36px) max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+h1{font:800 clamp(30px,4vw,46px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font:700 21px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 4px}
+.sub{color:var(--mute);margin:6px 0 0;font-size:16px}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:end;border-bottom:4px solid var(--int)}
+.hero{display:flex;gap:22px;flex-wrap:wrap;justify-content:flex-end;align-items:baseline}
+.hero div{text-align:right}.hero b{display:block;font:800 clamp(34px,4.6vw,58px)/1 "Inter Tight",Inter,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hero span{font-size:13px;color:var(--mute)}.hero .g{color:var(--ext)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--tgt);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--int);border-color:var(--int);color:#fff;min-width:112px}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px;padding:0 11px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+input[type=range]{flex:1 1 200px;accent-color:var(--int);height:44px}
+#clock{font:700 20px "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:70px;text-align:right}
+.tiny{font-size:13px;color:var(--mute);margin:10px 0 0}
+.card{background:var(--panel);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.lh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:6px}
+.lh h2{margin:0}
+.pill{font:700 13px Inter;padding:3px 10px;border-radius:20px;color:#fff;white-space:nowrap}
+.tim{font:700 19px "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cur{flex:1 1 260px;color:var(--mute);font-size:14px}
+.parts{font-size:14px;color:var(--mute);white-space:nowrap}.parts b{color:var(--ink);font-size:18px}
+.tag{font:700 11px Inter;padding:2px 6px;border-radius:4px;color:#fff;margin-right:6px;vertical-align:1px}
+.ti{background:var(--int)}.te{background:var(--ext)}
+.sw{overflow-x:auto;border-radius:8px;background:var(--bg)}
+.sw svg{display:block;width:100%;min-width:900px;height:auto}
+svg text{font-family:Inter,sans-serif}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);align-items:center}
+.sq{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#gw{position:relative;width:100%}#g{display:block;width:100%}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.grid2>.card{margin-bottom:0}
+.inp{display:flex;flex-wrap:wrap;gap:10px 16px;margin:6px 0 10px}
+.inp label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+.inp input{font:600 16px Inter;width:110px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:600;font-size:13px;color:var(--mute);text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.now td{background:var(--intS)}tr.now.e td{background:var(--extS)}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+.good{color:var(--ext);font-weight:700}.bad{color:var(--int);font-weight:700}
+.kpi td:first-child{width:52%}
+.scroll{overflow-x:auto}
+.wr{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 64px;gap:10px;align-items:center;margin:9px 0}
+.wr span{font-size:14px}.wr em{font-style:normal;font:700 15px "Inter Tight",Inter,sans-serif;text-align:right;white-space:nowrap}
+.trk{position:relative;height:26px;display:flex;background:var(--bg);border-radius:4px}
+.trk i{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font:700 12px Inter;font-style:normal;transition:width .5s;white-space:nowrap;overflow:hidden}
+.trk i.h{background:repeating-linear-gradient(135deg,var(--ext) 0 7px,#0d7e3e 7px 14px)}
+.tl{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--tgt)}
+.tabs{display:flex;gap:6px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0;margin:10px 0 0;list-style:none;counter-reset:s}
+.steps li{background:var(--panel);border-radius:10px;padding:10px 12px;font-size:15px;border-top:4px solid var(--steel)}
+.steps li.k{border-top-color:var(--int)}
+.steps b{display:block;font:700 16px "Inter Tight",Inter,sans-serif;margin-bottom:2px}
+.qs{columns:2 360px;column-gap:28px;padding-left:20px;margin:8px 0 0}.qs li{margin-bottom:6px;break-inside:avoid}
+details{background:var(--panel);border-radius:10px;padding:10px 14px;margin-top:14px}
+summary{cursor:pointer;font:700 17px "Inter Tight",Inter,sans-serif;min-height:32px;display:flex;align-items:center}
+textarea{width:100%;height:320px;font:13px/1.45 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+#err{color:var(--int);font-size:14px;min-height:20px}
+.refs p{margin:0 0 8px;padding-left:28px;text-indent:-28px;font-size:15px}
+.refs a{color:var(--tgt);overflow-wrap:anywhere}
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+footer a{color:var(--mute)}
+@media(max-width:900px){.top{grid-template-columns:1fr}.hero{justify-content:flex-start}.hero div{text-align:left}.grid2{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:5px 4px}.wr{grid-template-columns:minmax(0,1fr) 56px}.wr .trk{grid-column:1/-1;grid-row:2}.steps{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.trk i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>SMED en la dobladora CNC</h1>
+      <p class="sub">ABB MTY 1.0 · Fabricación · Certificación Lean Tools. Cambio de herramental del panel lateral (Ref A) a la puerta frontal (Ref C) en una prensa dobladora CNC (Computer Numerical Control).</p>
+    </div>
+    <div class="hero" id="hero"></div>
+  </div>
+  <div class="ctl">
+    <button id="play" class="go">▶ Reproducir</button>
+    <button id="rst">Reiniciar</button>
+    <div class="seg" id="spd" aria-label="Velocidad"></div>
+    <input id="scrub" type="range" min="0" max="1" step="0.01" aria-label="Tiempo de simulación">
+    <span id="clock">0:00</span>
+  </div>
+  <p class="tiny">Datos sintéticos con fines didácticos; no representan resultados reales de ABB. Tiempo 0 = última pieza buena de Ref A. La barra espaciadora reproduce o pausa.</p>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="card" aria-label="Antes">
+    <div class="lh"><h2>Antes · método actual</h2><span class="pill" id="pB"></span><span class="tim" id="tB"></span><span class="cur" id="cB"></span><span class="parts" id="nB"></span></div>
+    <div class="sw"><svg id="sB" viewBox="0 0 1000 184" role="img" aria-label="Escena de la dobladora, método actual"></svg></div>
+  </section>
+  <section class="card" aria-label="Después">
+    <div class="lh"><h2>Después · SMED aplicado</h2><span class="pill" id="pA"></span><span class="tim" id="tA"></span><span class="cur" id="cA"></span><span class="parts" id="nA"></span></div>
+    <div class="sw"><svg id="sA" viewBox="0 0 1000 184" role="img" aria-label="Escena de la dobladora con SMED"></svg></div>
+  </section>
+
+  <section class="card">
+    <div class="lh"><h2>Línea de tiempo del cambio</h2>
+      <div class="leg"><span><i class="sq" style="background:var(--int)"></i>Interna: solo con la máquina parada</span><span><i class="sq" style="background:var(--ext)"></i>Externa: con la máquina en marcha</span><span><i class="sq" style="background:var(--tgt)"></i>Meta un dígito</span></div></div>
+    <div id="gw"><svg id="g" role="img" aria-label="Diagrama de Gantt del cambio"></svg></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Indicadores Antes vs Después</h2>
+      <div class="inp">
+        <label for="cw">Cambios por semana<input id="cw" type="number" min="1" max="200" step="1"></label>
+        <label for="tk">Takt (s/pieza)<input id="tk" type="number" min="10" max="3600" step="1"></label>
+        <label for="mt">Meta (min)<input id="mt" type="number" min="1" max="120" step="0.5"></label>
+      </div>
+      <div class="scroll"><table class="kpi"><thead><tr><th>Indicador</th><th class="n">Antes</th><th class="n">Después</th><th class="n">Δ</th></tr></thead><tbody id="kpi"></tbody></table></div>
+    </section>
+    <section class="card">
+      <h2>Tiempo de paro por etapa de Shingo</h2>
+      <p class="tiny" style="margin:0 0 4px">Minutos con la máquina parada después de cada etapa. Franja verde rayada = trabajo externo hecho dentro del paro.</p>
+      <div id="wf"></div>
+      <p class="tiny" id="wfn"></p>
+    </section>
+  </div>
+
+  <div class="grid2" style="margin-top:14px">
+    <section class="card">
+      <div class="lh"><h2>Hoja de análisis del cambio</h2><div class="tabs"><button id="tb1" class="on">Antes</button><button id="tb2">Después</button></div></div>
+      <p class="tiny" style="margin:0 0 6px">La fila resaltada es la tarea en curso.</p>
+      <div class="scroll"><table><thead><tr><th class="n">#</th><th>Estación</th><th>Operación</th><th>Tipo</th><th>Fase</th><th class="n">s</th><th class="n">Acum. min</th></tr></thead><tbody id="coa"></tbody></table></div>
+    </section>
+    <section class="card">
+      <h2>Kaizen del cambio</h2>
+      <p class="tiny" style="margin:0 0 6px">Segundos de paro antes y después de cada contramedida.</p>
+      <div class="scroll"><table><thead><tr><th class="n">#</th><th>Etapa</th><th>Contramedida</th><th class="n">Antes</th><th class="n">Después</th><th class="n">Ahorro</th></tr></thead><tbody id="kz"></tbody></table></div>
+    </section>
+  </div>
+
+  <section style="margin-top:28px">
+    <h2>Guía del facilitador</h2>
+    <p class="tiny" style="margin:0">Ruta del taller. Las tarjetas en rojo son las etapas de Shingo que muestra la simulación.</p>
+    <ol class="steps">
+      <li><b>0 · Elegir la restricción</b>La dobladora limita el flujo de gabinetes; cada minuto de paro es capacidad perdida para la planta (TOC, Theory of Constraints).</li>
+      <li><b>1 · Medir el cambio</b>De la última pieza buena de A a la primera pieza buena de C. Grabar en video el cambio completo.</li>
+      <li><b>2 · Listar elementos</b>Llenar la hoja de análisis: operación, estación, duración y si la máquina estaba parada.</li>
+      <li class="k"><b>3 · Separar</b>Etapa 1 de Shingo: sacar del paro lo que ya era externo (buscar, caminar, traer).</li>
+      <li class="k"><b>4 · Convertir</b>Etapa 2: volver externo lo interno con preajuste fuera de máquina, DNC (Direct Numerical Control) y carro de herramental.</li>
+      <li class="k"><b>5 · Racionalizar</b>Etapa 3: sujeción rápida, eliminar ajustes de prueba y error, medición de ángulo en línea.</li>
+      <li><b>6 · Estandarizar</b>Checklist pre-cambio, trabajo estándar del cambio y FAI (First Article Inspection) con plantilla.</li>
+      <li><b>7 · Dar seguimiento</b>Tiempo de cambio por turno y reducción de lote: EPEI (Every Part Every Interval).</li>
+    </ol>
+    <h2 style="margin-top:20px;font-size:18px">Preguntas para discusión</h2>
+    <ol class="qs">
+      <li>¿Qué tareas del método actual eran externas aunque se hacían con la máquina parada? ¿Cuántos minutos suman?</li>
+      <li>¿Por qué la FAI no se elimina, solo se acelera? ¿Quién libera la primera pieza?</li>
+      <li>Con los minutos recuperados por cambio, ¿conviene producir más piezas o hacer más cambios con lotes más pequeños?</li>
+      <li>¿Qué tarea del Después sigue siendo la más larga y qué contramedida la llevaría por debajo de la meta?</li>
+      <li>¿Qué indicador demostraría, a los 30 días, que el estándar se sostiene?</li>
+      <li>Si la dobladora no fuera la restricción, ¿cambiaría el beneficio económico de este SMED?</li>
+    </ol>
+    <details>
+      <summary>Usar datos del equipo (hoja de análisis real)</summary>
+      <p class="tiny">Edita el JSON y presiona Aplicar. Campos de cada tarea: n = operación, t = I (interna) o E (externa), d = minutos, f = pre (antes del paro), paro o post (después de arrancar), st = doc, tool, rack, mat, cart, bench, machine o qc. Una tarea interna siempre se coloca en el paro. m mueve herramental (opcional).</p>
+      <textarea id="js" spellcheck="false" aria-label="Datos en JSON"></textarea>
+      <div id="err" role="status"></div>
+      <div class="ctl" style="margin-top:6px"><button id="dOk" class="go">Aplicar</button><button id="dDef">Restaurar ejemplo</button><button id="dCp">Copiar JSON</button></div>
+    </details>
+  </section>
+
+  <section class="refs" style="margin-top:28px">
+    <h2>Referencias</h2>
+    <p>Braglia, M., Di Paco, F., Frosolini, M., &amp; Marrazzini, L. (2023). Quick changeover design: A new Lean methodology to support the design of machines in terms of rapid changeover capability. <i>Journal of Manufacturing Technology Management, 34</i>(9), 84–114. <a href="https://doi.org/10.1108/JMTM-12-2022-0430">https://doi.org/10.1108/JMTM-12-2022-0430</a></p>
+    <p>da Silva, I. B., &amp; Godinho Filho, M. (2019). Single-minute exchange of die (SMED): A state-of-the-art literature review. <i>The International Journal of Advanced Manufacturing Technology, 102</i>(9–12), 4289–4307. <a href="https://doi.org/10.1007/s00170-019-03484-w">https://doi.org/10.1007/s00170-019-03484-w</a></p>
+    <p>Shingo, S. (1985). <i>A revolution in manufacturing: The SMED system</i>. Productivity Press.</p>
+  </section>
+</div></main>
+
+<footer class="band"><div class="wrap">
+  Simulador desarrollado por Jesús Vázquez Hernández, Ph.D. (2026) para la Certificación Lean Tools de ABB MTY 1.0. Datos sintéticos.<br>
+  © Copyright 2026 Jesús Vázquez Hernández, Ph.D. Confidential and Proprietary · <a href="https://www.linkedin.com/in/jvazquezh79">linkedin.com/in/jvazquezh79</a>
+</div></footer>
+
+<script>
+{
+const DEF={takt:90,meta:10,cambios:10,
+antes:[
+{n:'Buscar plano y programa CNC',t:'E',d:3,f:'paro',st:'doc'},
+{n:'Ir por herramental C al almacén',t:'E',d:4,f:'paro',st:'rack',m:{h:'C',a:'benchC'}},
+{n:'Retirar punzón y matriz de A',t:'I',d:5,f:'paro',st:'machine',m:{h:'A',a:'benchA'}},
+{n:'Llevar herramental A al almacén',t:'E',d:3,f:'paro',st:'rack',m:{h:'A',a:'rackA'}},
+{n:'Buscar llaves y calibrador',t:'E',d:3,f:'paro',st:'tool'},
+{n:'Montar y alinear punzón y matriz C',t:'I',d:7,f:'paro',st:'machine',m:{h:'C',a:'machine'}},
+{n:'Cargar programa y ajustar topes traseros',t:'I',d:5,f:'paro',st:'machine'},
+{n:'Traer lámina para primera pieza',t:'E',d:2,f:'paro',st:'mat'},
+{n:'Doblez de prueba y ajuste de ángulo',t:'I',d:8,f:'paro',st:'machine'},
+{n:'Inspección de primera pieza (FAI)',t:'I',d:4,f:'paro',st:'qc'}],
+despues:[
+{n:'Descargar programa y plano por DNC',t:'E',d:1,f:'pre',st:'doc'},
+{n:'Preparar herramental C en el carro',t:'E',d:3,f:'pre',st:'rack',m:{h:'C',a:'cartC'}},
+{n:'Kit de lámina de prueba',t:'E',d:1,f:'pre',st:'mat'},
+{n:'Herramientas en shadow board',t:'E',d:1,f:'pre',st:'tool'},
+{n:'Liberar sujeción rápida y retirar A al carro',t:'I',d:2,f:'paro',st:'machine',m:{h:'A',a:'cartA'}},
+{n:'Montar herramental C autoalineable',t:'I',d:3,f:'paro',st:'machine',m:{h:'C',a:'machine'}},
+{n:'Llamar programa; topes automáticos',t:'I',d:1,f:'paro',st:'machine'},
+{n:'Primer doblez con medición de ángulo',t:'I',d:1.5,f:'paro',st:'machine'},
+{n:'FAI con plantilla pasa/no pasa',t:'I',d:1.5,f:'paro',st:'qc'},
+{n:'Devolver herramental A al almacén',t:'E',d:3,f:'post',st:'rack',m:{h:'A',a:'rackA'}}],
+kaizen:[
+{e:'Separar',n:'Checklist pre-cambio: plano y programa listos',b:180,a:0},
+{e:'Separar',n:'Herramental C listo antes del paro; A se devuelve después',b:420,a:0},
+{e:'Separar',n:'Shadow board con herramientas en el punto de uso',b:180,a:0},
+{e:'Separar',n:'Kit de lámina de prueba junto a la máquina',b:120,a:0},
+{e:'Convertir',n:'Programa precargado por DNC y topes traseros automáticos',b:300,a:60},
+{e:'Convertir',n:'Herramental segmentado preajustado fuera de máquina',b:420,a:180},
+{e:'Racionalizar',n:'Sujeción rápida hidráulica del punzón',b:300,a:120},
+{e:'Racionalizar',n:'Medición de ángulo en línea; sin prueba y error',b:480,a:90},
+{e:'Racionalizar',n:'Plantilla pasa/no pasa para la FAI',b:240,a:90}]};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r1=v=>Math.round(v*10)/10;
+const fmt=m=>{const s=Math.round(Math.abs(m)*60);return(m<0?'-':'')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const X={doc:70,tool:175,rack:290,mat:400,cart:520,bench:520,machine:650,qc:935,home:600};
+const P={machine:[650,96],rackA:[290,47],rackC:[290,87],cartA:[500,117],cartC:[542,117],benchA:[500,141],benchC:[545,141]};
+const STN={doc:'Plano / DNC',tool:'Herramientas',rack:'Almacén herramental',mat:'Lámina',cart:'Carro herramental',bench:'Tarima',machine:'Dobladora',qc:'Inspección'};
+const FASE={pre:'Antes del paro',paro:'Paro',post:'Después'};
+let D=JSON.parse(JSON.stringify(DEF)),L={},t=0,T0=-8,T1=48,playing=false,speed=60,tab='antes',last=0,rowKey='';
+
+function build(list){
+  const ts=list.map((x,i)=>({...x,i}));
+  const ph=f=>ts.filter(x=>x.f===f);
+  let c=-ph('pre').reduce((a,x)=>a+x.d,0);
+  ph('pre').forEach(x=>{x.s=c;c+=x.d;x.e=c});
+  c=0;ph('paro').forEach(x=>{x.s=c;c+=x.d;x.e=c});const rs=c;
+  ph('post').forEach(x=>{x.s=c;c+=x.d;x.e=c});
+  const sum=f=>ts.filter(f).reduce((a,x)=>a+x.d,0);
+  return{ts,rs,seq:[...ts].sort((a,b)=>a.s-b.s),iP:sum(x=>x.t==='I'&&x.f==='paro'),eP:sum(x=>x.t==='E'&&x.f==='paro'),eF:sum(x=>x.t==='E'&&x.f!=='paro')};
+}
+function compute(){
+  L.antes=build(D.antes);L.despues=build(D.despues);
+  const all=[...L.antes.ts,...L.despues.ts];
+  T0=Math.floor(Math.min(0,...all.map(x=>x.s)))-2;T1=Math.ceil(Math.max(L.antes.rs,L.despues.rs,...all.map(x=>x.e)))+4;
+  $('scrub').min=T0;$('scrub').max=T1;t=Math.max(T0,Math.min(t,T1));
+}
+function op(l,tt){
+  const q=l.seq;
+  for(let j=0;j<q.length;j++){const x=q[j];if(tt>=x.s&&tt<x.e){
+    const px=X[j?q[j-1].st:'home'],cx=X[x.st],w=px===cx?0:Math.min(.6,.3*x.d);
+    if(tt-x.s<w)return{x:px+(cx-px)*(tt-x.s)/w,walk:1,task:x};return{x:cx,work:1,task:x}}}
+  if(!q.length||tt<q[0].s)return{x:X.home};
+  const lt=q[q.length-1];if(tt>=lt.e){const p=Math.min(1,(tt-lt.e)/.6);return{x:X[lt.st]+(X.home-X[lt.st])*p,walk:p<1}}
+  let pv=q[0];for(const x of q)if(x.e<=tt)pv=x;return{x:X[pv.st]};
+}
+function tool(l,id,tt){
+  let cur=id==='A'?'machine':'rackC';
+  for(const x of l.seq){if(!x.m||x.m.h!==id)continue;if(tt<x.s)break;
+    if(tt<x.e){const p=(tt-x.s)/x.d,a=P[cur]||P.machine,b=P[x.m.a]||P.machine;return{x:a[0]+(b[0]-a[0])*p,y:a[1]+(b[1]-a[1])*p,at:false}}
+    cur=x.m.a}
+  const p=P[cur]||P.machine;return{x:p[0],y:p[1],at:cur==='machine'};
+}
+const running=(l,tt)=>tt<0||tt>=l.rs;
+
+function scene(k,tt){
+  const l=L[k],o=op(l,tt),run=running(l,tt),tk=D.takt/60,aft=k==='despues';let s='';
+  const lab=(x,txt)=>{s+=`<text x="${x}" y="178" text-anchor="middle" font-size="14" fill="var(--mute)">${txt}</text>`};
+  s+=`<rect x="0" y="152" width="1000" height="32" fill="var(--floor)"/><rect x="0" y="150" width="1000" height="3" fill="var(--steelD)"/>`;
+  s+=`<rect x="40" y="40" width="60" height="70" rx="4" fill="var(--panel)" stroke="var(--line)"/>${[0,1,2,3].map(i=>`<rect x="49" y="${50+i*14}" width="${i%2?30:42}" height="6" rx="2" fill="var(--steel)"/>`).join('')}<rect x="68" y="110" width="4" height="40" fill="var(--steelD)"/>`;lab(70,aft?'Plano + DNC':'Planos');
+  if(aft)s+=`<rect x="145" y="38" width="60" height="76" rx="4" fill="var(--panel)" stroke="var(--line)"/>${[0,1,2].map(i=>`<rect x="${153+i*16}" y="48" width="12" height="${36+i*6}" rx="3" fill="none" stroke="var(--steel)" stroke-dasharray="3 2"/><rect x="${155+i*16}" y="50" width="8" height="${32+i*6}" rx="2" fill="var(--steelD)"/>`).join('')}<rect x="173" y="114" width="4" height="36" fill="var(--steelD)"/>`;
+  else s+=`<rect x="150" y="118" width="50" height="32" rx="3" fill="var(--steel)"/><rect x="150" y="112" width="50" height="8" rx="2" fill="var(--steelD)"/>${[0,1,2,3].map(i=>`<rect x="${156+i*11}" y="100" width="4" height="14" fill="var(--steelD)" transform="rotate(${i*14-20} ${158+i*11} 114)"/>`).join('')}`;
+  lab(175,aft?'Shadow board':'Caja de llaves');
+  s+=`<rect x="256" y="20" width="5" height="130" fill="var(--steelD)"/><rect x="319" y="20" width="5" height="130" fill="var(--steelD)"/>${[57,97,137].map(y=>`<rect x="256" y="${y}" width="68" height="5" fill="var(--steelD)"/>`).join('')}`;lab(290,'Almacén');
+  s+=`${[0,1,2,3,4].map(i=>`<rect x="${372-i}" y="${140-i*5}" width="56" height="4" rx="1" fill="var(--steel)"/>`).join('')}<rect x="368" y="144" width="64" height="6" fill="var(--steelD)"/>`;lab(400,'Lámina');
+  if(aft){s+=`<rect x="478" y="127" width="86" height="7" rx="2" fill="var(--steelD)"/><rect x="482" y="134" width="4" height="8" fill="var(--steelD)"/><rect x="556" y="134" width="4" height="8" fill="var(--steelD)"/><circle cx="488" cy="145" r="6" fill="var(--ink)"/><circle cx="554" cy="145" r="6" fill="var(--ink)"/>`;lab(521,'Carro herramental')}
+  else{s+=`<rect x="476" y="151" width="92" height="0" fill="none"/><rect x="478" y="146" width="88" height="5" fill="#a7743a"/>`;lab(521,'Tarima')}
+  const bob=run?(1-Math.cos(2*Math.PI*tt/tk))/2*14:0,TA=tool(l,'A',tt),TC=tool(l,'C',tt),mt=TA.at?'A':TC.at?'C':'';
+  s+=`<rect x="596" y="12" width="108" height="14" rx="3" fill="var(--steel)"/><rect x="598" y="24" width="14" height="126" fill="var(--steel)"/><rect x="688" y="24" width="14" height="126" fill="var(--steel)"/>`;
+  s+=`<rect x="612" y="${30+bob}" width="76" height="30" rx="2" fill="var(--steelD)"/>`;
+  if(mt)s+=`<path d="M630 ${60+bob}h40l-14 14h-12z" fill="var(--${mt})"/><rect x="624" y="104" width="52" height="12" rx="1" fill="var(--${mt})"/><path d="M644 104l6 6 6-6z" fill="var(--steelD)"/>`;
+  if(run&&mt)s+=`<path d="M600 ${100}L650 ${100+bob*0.25}L700 ${100}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  s+=`<rect x="606" y="116" width="88" height="34" rx="2" fill="var(--steel)"/>`;
+  const blink=!run&&Math.floor(tt*2)%2?' opacity=".35"':'';
+  s+=`<rect x="714" y="10" width="4" height="34" fill="var(--steelD)"/><circle cx="716" cy="12" r="8" fill="var(--${run?'ext':'int'})"${blink}/>`;lab(650,'Dobladora CNC');
+  s+=`<rect x="708" y="130" width="196" height="7" rx="3" fill="var(--steelD)"/>${[0,1,2,3,4].map(i=>`<circle cx="${722+i*42}" cy="142" r="5" fill="var(--steel)"/>`).join('')}`;lab(806,'Transportador');
+  for(const[a,b,r]of[[T0-3,0,'A'],[l.rs,T1+3,'C']])for(let tp=a;tp<b&&tp<=tt;tp+=tk){const x=712+(tt-tp)*95;if(x<888)s+=`<rect x="${x}" y="118" width="18" height="12" rx="2" fill="var(--${r})"/>`}
+  s+=`<rect x="908" y="116" width="58" height="6" fill="var(--steelD)"/><rect x="912" y="122" width="5" height="28" fill="var(--steelD)"/><rect x="957" y="122" width="5" height="28" fill="var(--steelD)"/>`;lab(935,'Inspección');
+  const blk=(T,id)=>`<rect x="${T.x-19}" y="${T.y-10}" width="38" height="20" rx="3" fill="var(--${id})" stroke="rgba(0,0,0,.3)"/><text x="${T.x}" y="${T.y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${id}</text>`;
+  if(!TA.at)s+=blk(TA,'A');if(!TC.at)s+=blk(TC,'C');
+  const x=o.x,sw=o.walk?Math.sin(tt*60*1.7)*7:0,arm=o.work?Math.sin(tt*60*2.4)*4:0,col=o.task?(o.task.t==='I'?'var(--int)':'var(--ext)'):'var(--steelD)';
+  s+=`<g><line x1="${x}" y1="128" x2="${x-sw}" y2="150" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><line x1="${x}" y1="128" x2="${x+sw}" y2="150" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><rect x="${x-7}" y="100" width="14" height="30" rx="5" fill="${col}"/><line x1="${x}" y1="107" x2="${x+11}" y2="${116+arm}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><circle cx="${x}" cy="91" r="7" fill="#e6bf98"/><path d="M${x-9} 89a9 9 0 0 1 18 0z" fill="var(--tgt)"/></g>`;
+  $(aft?'sA':'sB').innerHTML=s;
+  const p=$(aft?'pA':'pB');p.textContent=run?'Máquina en marcha':'Máquina parada · cambio';p.style.background=run?'var(--ext)':'var(--int)';
+  $(aft?'tA':'tB').textContent='Paro '+fmt(Math.max(0,Math.min(tt,l.rs)))+' / '+fmt(l.rs);
+  $(aft?'cA':'cB').innerHTML=o.task?`<span class="tag ${o.task.t==='I'?'ti':'te'}">${o.task.t==='I'?'INTERNA':'EXTERNA'}</span>${esc(o.task.n)}`:(run?'Produciendo':'En espera');
+  const n=tt>=l.rs?Math.floor((tt-l.rs)/tk)+1:0;$(aft?'nA':'nB').innerHTML=`Piezas Ref C: <b>${n}</b>`;
+}
+
+function gantt(tt){
+  const g=$('g'),W=$('gw').clientWidth||900,narrow=W<640,x0=narrow?150:270,x1=W-14,RH=19,HH=26;
+  const sx=v=>x0+(v-T0)/(T1-T0)*(x1-x0);let s='',y=4;
+  const H=4+(HH+6)*2+(L.antes.ts.length+L.despues.ts.length)*RH+52;g.setAttribute('height',H);g.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const step=narrow?4:2,yb=H-40;
+  for(let v=Math.ceil(T0/step)*step;v<=T1;v+=step)s+=`<line x1="${sx(v)}" x2="${sx(v)}" y1="2" y2="${yb}" stroke="var(--line)" stroke-width="${v?1:2}"/><text x="${sx(v)}" y="${yb+16}" text-anchor="middle" font-size="13" fill="var(--mute)">${v}</text>`;
+  s+=`<text x="${x0}" y="${yb+34}" font-size="13" fill="var(--mute)">Minutos (0 = última pieza buena de Ref A)</text>`;
+  [['antes','Antes'],['despues','Después']].forEach(([k,nm])=>{const l=L[k];
+    s+=`<text x="4" y="${y+18}" font-size="15" font-weight="700" fill="var(--ink)">${nm}</text>`;
+    s+=`<rect x="${sx(T0)}" y="${y+4}" width="${sx(0)-sx(T0)}" height="18" fill="var(--extS)"/><rect x="${sx(0)}" y="${y+4}" width="${sx(l.rs)-sx(0)}" height="18" fill="var(--int)"/><rect x="${sx(l.rs)}" y="${y+4}" width="${sx(T1)-sx(l.rs)}" height="18" fill="var(--extS)"/>`;
+    const lw=sx(l.rs)-sx(0);if(lw>70)s+=`<text x="${(sx(0)+sx(l.rs))/2}" y="${y+18}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Paro ${r1(l.rs)} min</text>`;
+    else s+=`<text x="${sx(l.rs)+6}" y="${y+18}" font-size="13" font-weight="700" fill="var(--int)">Paro ${r1(l.rs)} min</text>`;
+    y+=HH+4;
+    l.ts.forEach(x=>{const c=x.t==='I'?'int':'ext',pr=Math.max(0,Math.min(1,(tt-x.s)/x.d)),act=tt>=x.s&&tt<x.e,w=Math.max(2,sx(x.e)-sx(x.s)-1);
+      const nm2=((x.i+1)+'. '+x.n),mx=narrow?17:34;
+      s+=`<text x="4" y="${y+14}" font-size="13" fill="${act?'var(--ink)':'var(--mute)'}" font-weight="${act?700:400}">${esc(nm2.length>mx?nm2.slice(0,mx-1)+'…':nm2)}</text>`;
+      s+=`<rect x="${sx(x.s)}" y="${y+3}" width="${w}" height="${RH-6}" rx="2" fill="var(--${c}S)"/>`;
+      if(pr>0)s+=`<rect x="${sx(x.s)}" y="${y+3}" width="${w*pr}" height="${RH-6}" rx="2" fill="var(--${c})"/>`;
+      if(!narrow)s+=`<text x="${sx(x.e)+4}" y="${y+14}" font-size="12" fill="var(--mute)">${r1(x.d)}</text>`;
+      y+=RH});
+    y+=8});
+  const tx=sx(D.meta);s+=`<line x1="${tx}" x2="${tx}" y1="2" y2="${yb}" stroke="var(--tgt)" stroke-width="2" stroke-dasharray="6 4"/><text x="${tx+5}" y="${yb-6}" font-size="13" font-weight="700" fill="var(--tgt)" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">Meta ${D.meta} min</text>`;
+  const cx=sx(tt);s+=`<line x1="${cx}" x2="${cx}" y1="0" y2="${yb}" stroke="var(--ink)" stroke-width="2"/><rect x="${cx-26}" y="${yb+2}" width="52" height="20" rx="4" fill="var(--ink)"/><text x="${cx}" y="${yb+17}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--bg)">${fmt(tt)}</text>`;
+  g.innerHTML=s;
+}
+
+function statics(){
+  const B=L.antes,A=L.despues,rec=B.rs-A.rs,cw=+D.cambios,tk=+D.takt,mt=+D.meta,pc=(a,b)=>a?Math.round((b-a)/a*100)+'%':'—';
+  $('hero').innerHTML=`<div><b>${r1(B.rs)} → ${r1(A.rs)} min</b><span>Paro por cambio</span></div><div><b class="g">${pc(B.rs,A.rs)}</b><span>Tiempo de cambio</span></div><div><b>${r1(rec*cw/60)} h</b><span>Recuperadas por semana</span></div>`;
+  const rows=[['Tiempo de cambio (máquina parada), min',B.rs,A.rs,pc(B.rs,A.rs),A.rs<B.rs],['Tareas internas, min',B.iP,A.iP,pc(B.iP,A.iP),A.iP<=B.iP],['Externas hechas dentro del paro, min',B.eP,A.eP,r1(A.eP-B.eP),A.eP<=B.eP],['Externas con la máquina en marcha, min',B.eF,A.eF,'+'+r1(A.eF-B.eF),null],
+    [`¿Cumple la meta de ${mt} min?`,B.rs<=mt?'Sí':'No',A.rs<=mt?'Sí':'No',A.rs<=mt?'✓':'faltan '+r1(A.rs-mt),A.rs<=mt],['Minutos de paro ahorrados por cambio','—',r1(rec),'',rec>0],
+    [`Horas recuperadas por semana (${cw} cambios)`,'—',r1(rec*cw/60),'',rec>0],[`Piezas adicionales por semana a ${tk} s`,'—',Math.floor(rec*60/tk*cw).toLocaleString('es-MX'),'',rec>0]];
+  $('kpi').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${esc(typeof r[1]==='number'?r1(r[1]):r[1])}</td><td class="n">${esc(typeof r[2]==='number'?r1(r[2]):r[2])}</td><td class="n ${r[4]===null||r[3]===''?'':r[4]?'good':'bad'}">${esc(r[3])}</td></tr>`).join('');
+  const sv=e=>D.kaizen.filter(z=>z.e===e).reduce((a,z)=>a+(z.b-z.a),0)/60,s1=B.rs-sv('Separar'),s2=s1-sv('Convertir'),s3=s2-sv('Racionalizar');
+  const mx=Math.max(B.rs,mt)*1.08,w=v=>Math.max(0,v)/mx*100;
+  const bar=(lab,segs,tot)=>`<div class="wr"><span>${esc(lab)}</span><div class="trk">${segs.map(([v,c])=>`<i class="${c==='h'?'h':''}" style="width:${w(v)}%;${c==='h'?'':'background:var(--int)'}">${v>=3?r1(v):''}</i>`).join('')}<b class="tl" style="left:${w(mt)}%"></b></div><em>${r1(tot)} min</em></div>`;
+  $('wf').innerHTML=bar('Método actual',[[B.iP,'i'],[B.eP,'h']],B.rs)+bar('1 · Separar',[[s1,'i']],s1)+bar('2 · Convertir',[[s2,'i']],s2)+bar('3 · Racionalizar',[[s3,'i']],s3);
+  $('wfn').textContent=`Línea azul punteada: meta de ${mt} min. Ahorro por etapa: Separar ${r1(sv('Separar'))} min, Convertir ${r1(sv('Convertir'))} min, Racionalizar ${r1(sv('Racionalizar'))} min.`+(Math.abs(s3-A.rs)>.05?` Ojo: la tabla kaizen da ${r1(s3)} min y la hoja Después da ${r1(A.rs)} min.`:'');
+  const tb=D.kaizen.reduce((a,z)=>a+z.b,0),ta=D.kaizen.reduce((a,z)=>a+z.a,0);
+  $('kz').innerHTML=D.kaizen.map((z,i)=>`<tr><td class="n">${i+1}</td><td>${esc(z.e)}</td><td>${esc(z.n)}</td><td class="n">${esc(z.b)}</td><td class="n">${esc(z.a)}</td><td class="n good">${esc(z.b-z.a)}</td></tr>`).join('')+`<tr class="tot"><td></td><td></td><td>Total de paro</td><td class="n">${tb}</td><td class="n">${ta}</td><td class="n good">${tb-ta}</td></tr>`;
+  $('tb1').className=tab==='antes'?'on':'';$('tb2').className=tab==='despues'?'on':'';
+  $('cw').value=D.cambios;$('tk').value=D.takt;$('mt').value=D.meta;rowKey='';coa(t);
+}
+function coa(tt){
+  const l=L[tab],o=op(l,tt),cur=o.task?o.task.i:-1,key=tab+cur;if(key===rowKey)return;rowKey=key;let c=0;
+  $('coa').innerHTML=l.ts.map(x=>{c+=x.d;return`<tr class="${x.i===cur?'now'+(x.t==='E'?' e':''):''}"><td class="n">${x.i+1}</td><td>${esc(STN[x.st]||x.st)}</td><td>${esc(x.n)}</td><td><span class="tag ${x.t==='I'?'ti':'te'}">${x.t==='I'?'INT':'EXT'}</span></td><td>${esc(FASE[x.f])}</td><td class="n">${Math.round(x.d*60)}</td><td class="n">${r1(c)}</td></tr>`}).join('')+
+  `<tr class="tot"><td></td><td></td><td>Paro total</td><td></td><td></td><td class="n">${Math.round(l.rs*60)}</td><td class="n">${r1(l.rs)}</td></tr>`;
+}
+function draw(){scene('antes',t);scene('despues',t);gantt(t);coa(t);$('scrub').value=t;$('clock').textContent=fmt(t)}
+function loop(ts){if(!playing)return;const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;t+=dt*speed/60;if(t>=T1){t=T1;setPlay(false)}draw();if(playing)requestAnimationFrame(loop)}
+function setPlay(v){playing=v;last=0;$('play').textContent=v?'❚❚ Pausa':'▶ Reproducir';if(v){if(t>=T1)t=T0;requestAnimationFrame(loop)}}
+const SP=[30,60,120,240];
+$('spd').innerHTML=SP.map(v=>`<button data-v="${v}" title="${v/60} min simulados por segundo">x${v}</button>`).join('');
+const spd=()=>$('spd').querySelectorAll('button').forEach(b=>b.className=+b.dataset.v===speed?'on':'');
+$('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(b){speed=+b.dataset.v;spd()}});
+$('play').addEventListener('click',()=>setPlay(!playing));
+$('rst').addEventListener('click',()=>{setPlay(false);t=T0;draw()});
+$('scrub').addEventListener('input',e=>{t=+e.target.value;draw()});
+$('tb1').addEventListener('click',()=>{tab='antes';statics()});$('tb2').addEventListener('click',()=>{tab='despues';statics()});
+const num=(id,k,min)=>$(id).addEventListener('input',e=>{const v=+e.target.value;if(v>=min){D[k]=v;statics();draw()}});
+num('cw','cambios',1);num('tk','takt',10);num('mt','meta',1);
+$('js').value=JSON.stringify(DEF,null,1);
+$('dDef').addEventListener('click',()=>{$('js').value=JSON.stringify(DEF,null,1);$('err').textContent=''});
+$('dCp').addEventListener('click',()=>{navigator.clipboard.writeText($('js').value).then(()=>{$('err').textContent='JSON copiado.'},()=>{$('err').textContent='No se pudo copiar; selecciona el texto y cópialo.'})});
+$('dOk').addEventListener('click',()=>{try{const n=JSON.parse($('js').value);if(!Array.isArray(n.antes)||!Array.isArray(n.despues)||!n.antes.length||!n.despues.length)throw new Error('faltan las listas "antes" y "despues"');
+  for(const x of[...n.antes,...n.despues]){x.d=+x.d;if(!(x.d>0))throw new Error('cada tarea necesita d > 0');x.t=x.t==='E'?'E':'I';if(!['pre','paro','post'].includes(x.f))x.f='paro';if(x.t==='I')x.f='paro';if(!(x.st in X))x.st='machine';x.n=String(x.n??'Tarea');if(x.m&&!(x.m.a in P))delete x.m}
+  n.takt=+n.takt||90;n.meta=+n.meta||10;n.cambios=+n.cambios||10;n.kaizen=Array.isArray(n.kaizen)?n.kaizen.map(z=>({e:String(z.e??''),n:String(z.n??''),b:+z.b||0,a:+z.a||0})):[];
+  D=n;compute();t=T0;statics();draw();$('err').textContent='Datos aplicados.'}catch(e){$('err').textContent='JSON no válido: '+e.message}});
+document.addEventListener('keydown',e=>{if(e.key===' '&&!['TEXTAREA','INPUT','BUTTON','SUMMARY'].includes(e.target.tagName)){e.preventDefault();setPlay(!playing)}});
+const gro=new ResizeObserver(()=>gantt(t));gro.observe($('gw'));
+compute();t=T0;spd();statics();draw();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlay(true);
+}
+</script>
+</body>
+</html>
