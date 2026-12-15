@@ -16,7 +16,7 @@ Práctica individual para el curso Lean Tools de ABB Planta MTY 1.0. El particip
 | Calificación | 0–100. Primer intento 100 %, segundo 50 %, la pista resta 20 % del reto; crédito parcial en retos de diseño |
 | Escala | 90–100 Sobresaliente · 80–89 Notable · 70–79 Aprobado · menos de 70 No aprobado |
 | Casos | El número de empleado genera un caso único y reproducible (tiempos, cambios por semana, takt y orden de opciones) |
-| Apoyos | Barra «Ahora:» con la siguiente acción, glosario de 14 términos, ayuda y referencias APA; interfaz ES / EN |
+| Apoyos | Guía para principiantes, recorrido guiado de 9 pasos (el cronómetro arranca al terminarlo), barra «Ahora:», glosario de 28 términos con buscador, «Acerca de» con créditos y LinkedIn, referencias APA; interfaz ES / EN |
 
 ## Cómo utilizarlo
 

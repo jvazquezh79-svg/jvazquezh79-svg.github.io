@@ -143,12 +143,31 @@ svg text{font-family:Inter,sans-serif}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
 .dlg>div{background:var(--bg);color:var(--ink);border-radius:12px;padding:20px;max-width:640px;width:100%;max-height:86vh;overflow:auto}
 .gl dt{font-weight:700;margin-top:8px}.gl dd{margin:0 0 4px;color:var(--mute)}
+/* guía, recorrido, acerca de */
+.newbie{background:var(--panel);border-radius:10px;padding:14px 16px;margin-top:16px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.tiles div{background:var(--bg);border-radius:8px;padding:10px 12px;border-top:4px solid var(--steel);font-size:14px}
+.tiles div b{display:block;font:700 15px "Inter Tight",Inter,sans-serif;margin-bottom:2px}
+.tiles .ti{border-top-color:var(--int)}.tiles .te{border-top-color:var(--ext)}.tiles .tt{border-top-color:var(--tgt)}
+.stagesv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-weight:700;font-size:14px}
+.stagesv span{background:var(--ink);color:var(--bg);border-radius:20px;padding:4px 12px}
+.credit{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.credit .av{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font:800 16px "Inter Tight",Inter,sans-serif;flex:none}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;background:#0a66c2;color:#fff;font-weight:600;text-decoration:none;font-size:15px}
+.tour{position:fixed;inset:0;z-index:40}
+.tour .hl{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px rgba(10,12,16,.62);outline:3px solid var(--int);transition:all .25s;pointer-events:none}
+.tour .tip{position:fixed;background:var(--bg);color:var(--ink);border-radius:12px;padding:16px 18px;max-width:400px;width:calc(100vw - 32px);box-shadow:0 10px 34px rgba(0,0,0,.35)}
+.tour .tip h3{font-size:18px}.tour .tip p{font-size:15px;margin:6px 0 10px}
+.tour .tip .tn{font-size:13px;color:var(--mute)}
+#gq{width:100%;margin:6px 0 4px}
+.about p{font-size:15px}
 footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}footer a{color:var(--mute)}
 #printArea{display:none}
 :fullscreen{background:var(--bg);overflow:auto;padding:16px}
 @media(max-width:1020px){.grid{grid-template-columns:1fr}.side{position:static;order:-1}.intro,.res{grid-template-columns:1fr}}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.zones.two{grid-template-columns:1fr}.live{grid-template-columns:1fr}.watch{grid-template-columns:1fr 1fr}table{font-size:13px}th,td{padding:5px 3px}.wf .wr{grid-template-columns:minmax(0,1fr) 64px}.wf .trk{grid-column:1/-1;grid-row:2}.mrow{grid-template-columns:1fr}.hdr .tt b{font-size:17px}}
-@media(prefers-reduced-motion:reduce){.wf .trk i{transition:none}}
+@media(prefers-reduced-motion:reduce){.wf .trk i,.tour .hl{transition:none}}
 @media print{body>*{display:none!important}#printArea{display:block!important;color:#000;background:#fff;font-size:12.5px}#printArea table{font-size:12px}#printArea td,#printArea th{padding:3px 4px}}
 </style>
 </head>
@@ -157,7 +176,7 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}footer 
 <header class="hdr" id="hdr">
   <div class="tt"><span data-t="kick">SMED EN LA DOBLADORA CNC · PRÁCTICA INDIVIDUAL</span><b data-t="title">Reto SMED: cambio rápido de herramental</b></div>
   <span class="chip hide" id="who"></span><span class="chip hide" id="timer">45:00</span>
-  <button id="bGlos" data-t="glos">Glosario</button><button id="bHelp" data-t="help">Ayuda</button>
+  <button id="bHelp" data-t="help">Guía</button><button id="bGlos" data-t="glos">Glosario</button><button id="bAbout" data-t="about">Acerca de</button>
   <div class="seg"><button id="lES" class="on">ES</button><button id="lEN">EN</button></div>
 </header>
 
@@ -173,6 +192,7 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}footer 
     <ol id="insL"></ol>
     <h3 style="margin-top:16px" data-t="rndT">Rondas</h3>
     <div class="scroll"><table><thead><tr><th data-t="thR">Ronda</th><th data-t="thM">Misión</th><th class="n" data-t="thP">Pts</th><th class="n" data-t="thMin">Min</th></tr></thead><tbody id="rndB"></tbody></table></div>
+    <div class="newbie"><h2 data-t="nbT">¿Nuevo en SMED? Guía para principiantes</h2><div class="tiles" id="tiles"></div><div class="stagesv" id="stv"></div></div>
     <p class="tiny" style="margin-top:8px" data-t="scale">Escala: 90–100 Sobresaliente · 80–89 Notable · 70–79 Aprobado · menos de 70 No aprobado. Datos sintéticos con fines didácticos; no representan resultados reales de ABB.</p>
   </section>
   <section class="card">
@@ -185,6 +205,8 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}footer 
       <div class="err" id="eReg" role="status"></div>
       <button class="go" type="submit" data-t="start">Iniciar reto (45 min)</button>
     </form>
+    <p class="tiny" style="margin-top:10px" data-t="tourN">Al entrar verás un recorrido guiado de 1 minuto. El cronómetro arranca cuando lo terminas.</p>
+    <div class="credit"><span class="av">JV</span><span><span data-t="devBy">Desarrollado por</span> <b>Jesús Vázquez Hernández, Ph.D.</b><br><span class="mute" data-t="devRole">Profesor, consultor e investigador en operaciones y cadena de suministro</span></span><a class="btn" href="https://www.linkedin.com/in/jvazquezh/" target="_blank" rel="noopener">LinkedIn</a></div>
   </section>
 </div></main>
 </div>
@@ -195,7 +217,7 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}footer 
   <div class="grid">
     <section aria-label="Simulador">
       <div class="card">
-        <div class="ctl">
+        <div class="ctl" id="simCtl">
           <button id="play" class="go"></button><button id="rst" data-t="reset">Reiniciar</button>
           <div class="seg" id="spd"></div>
           <input id="scrub" type="range" step="0.01" aria-label="Tiempo"><span id="simt">0:00</span>
@@ -211,10 +233,10 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}footer 
         <div class="ro" id="ro"></div>
         <div id="gw"><svg id="g" role="img" aria-label="Línea de tiempo"></svg><div class="ghide hide" id="gHide"></div></div>
       </div>
-      <div class="card wf"><h3 data-t="wfT">Evolución del paro por etapa</h3><div id="wf"></div></div>
+      <div class="card wf" id="wfCard"><h3 data-t="wfT">Evolución del paro por etapa</h3><div id="wf"></div></div>
     </section>
     <aside class="side">
-      <div class="card"><h3 data-t="mapT">Mapa de la misión</h3><table class="map"><tbody id="map"></tbody></table><p class="tiny" style="margin:4px 0 0" data-t="mapN">Número = nivel de Bloom · verde: completo · ámbar: parcial · gris: sin puntos</p></div>
+      <div class="card" id="mapCard"><h3 data-t="mapT">Mapa de la misión</h3><table class="map"><tbody id="map"></tbody></table><p class="tiny" style="margin:4px 0 0" data-t="mapN">Número = nivel de Bloom · verde: completo · ámbar: parcial · gris: sin puntos</p></div>
       <div class="card ch" id="ch"></div>
     </aside>
   </div>
@@ -250,6 +272,7 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}footer 
   <span data-t="refs">Referencias</span>: Shingo, S. (1985). <i>A revolution in manufacturing: The SMED system</i>. Productivity Press. · Braglia, M., Di Paco, F., Frosolini, M., &amp; Marrazzini, L. (2023). <i>Journal of Manufacturing Technology Management, 34</i>(9), 84–114. https://doi.org/10.1108/JMTM-12-2022-0430 · Krathwohl, D. R. (2002). <i>Theory Into Practice, 41</i>(4), 212–218. https://doi.org/10.1207/s15430421tip4104_2
 </div></footer>
 <div id="printArea"></div>
+<div id="tour" class="tour hide" role="dialog" aria-modal="true"><div class="hl" id="tHl"></div><div class="tip" id="tTip"></div></div>
 <div id="dlg" class="dlg hide" role="dialog" aria-modal="true"><div><div id="dBody"></div><div class="act" id="dAct"></div></div></div>
 
 <script>
@@ -266,7 +289,7 @@ let lang='es';try{lang=localStorage.getItem('retosmed:lang')||'es'}catch(e){}
 const N=o=>o==null?'':typeof o==='string'?o:(o[lang]??o.es);
 
 /* ---------- textos ---------- */
-const U={es:{kick:'SMED EN LA DOBLADORA CNC · PRÁCTICA INDIVIDUAL',title:'Reto SMED: cambio rápido de herramental',glos:'Glosario',help:'Ayuda',h1:'Reto SMED: reconstruye el cambio de la dobladora, ronda por ronda',sub:'Certificación Lean Tools · ABB MTY 1.0 · 45 minutos · 5 rondas · 14 retos · calificación automática 0–100',
+const U={es:{kick:'SMED EN LA DOBLADORA CNC · PRÁCTICA INDIVIDUAL',title:'Reto SMED: cambio rápido de herramental',glos:'Glosario',help:'Guía',about:'Acerca de',nbT:'¿Nuevo en SMED? Guía para principiantes',tourN:'Al entrar verás un recorrido guiado de 1 minuto. El cronómetro arranca cuando lo terminas.',devBy:'Desarrollado por',devRole:'Profesor, consultor e investigador en operaciones y cadena de suministro',tourB:'Ver recorrido guiado',skip:'Saltar recorrido',prev:'Anterior',nextS:'Siguiente',go:'¡Comenzar!',search:'Buscar término…',paso:'Paso',h1:'Reto SMED: reconstruye el cambio de la dobladora, ronda por ronda',sub:'Certificación Lean Tools · ABB MTY 1.0 · 45 minutos · 5 rondas · 14 retos · calificación automática 0–100',
 insT:'Cómo funciona',rndT:'Rondas',thR:'Ronda',thM:'Misión',thP:'Pts',thMin:'Min',scale:'Escala: 90–100 Sobresaliente · 80–89 Notable · 70–79 Aprobado · menos de 70 No aprobado. Datos sintéticos con fines didácticos; no representan resultados reales de ABB.',
 reg:'Registro',fNom:'Nombre completo',fEmp:'Número de empleado',fArea:'Área',sel:'Selecciona…',fab:'Fabricación',otra:'Otra',fOk:'Leí cómo funciona y haré el reto de forma individual.',start:'Iniciar reto (45 min)',
 reset:'Reiniciar',fs:'Pantalla completa',lnA:'Método actual',lnP:'Tu propuesta',wfT:'Evolución del paro por etapa',mapT:'Mapa de la misión',mapN:'Número = nivel de Bloom · verde: completo · ámbar: parcial · gris: sin puntos',
@@ -287,7 +310,7 @@ rep:'Reporte generado',auto:'calificado al terminar el tiempo',copied:'Resumen c
 eNom:'Escribe tu nombre completo.',eEmp:'El número de empleado debe tener de 3 a 12 dígitos.',eArea:'Selecciona tu área.',eOk:'Confirma que leíste cómo funciona.',pinBad:'PIN incorrecto.',verOk:'✓ Reporte válido.',verBad:'✗ No coincide. Revisa número, calificación, fecha y código.',
 colR:'Reto',colL:'Nivel',colS:'Puntos',colT:'Intentos',colH:'Pista',yesS:'Sí',noS:'No',helpT:'Ayuda',glosT:'Glosario',close:'Cerrar',
 helpB:'<p><b>Simulador.</b> «Reproducir» corre el cambio; la velocidad x60 equivale a 1 minuto por segundo. Arriba ves el método actual y abajo tu propuesta, que se actualiza con cada ronda.</p><p><b>Rondas.</b> Siguen las etapas de Shingo: observar y medir, separar, convertir, racionalizar y estandarizar.</p><p><b>Puntaje.</b> Primer intento 100 %, segundo 50 %, la pista resta 20 %. Al comprobar se muestra la respuesta esperada y la propuesta continúa con la solución validada.</p><p><b>Fichas.</b> Arrástralas con el ratón, o tócalas y luego toca la zona de destino.</p>'},
-en:{kick:'SMED ON THE CNC PRESS BRAKE · INDIVIDUAL PRACTICE',title:'SMED Challenge: quick tooling changeover',glos:'Glossary',help:'Help',h1:'SMED Challenge: rebuild the press-brake changeover, round by round',sub:'Lean Tools Certification · ABB MTY 1.0 · 45 minutes · 5 rounds · 14 challenges · automatic 0–100 score',
+en:{kick:'SMED ON THE CNC PRESS BRAKE · INDIVIDUAL PRACTICE',title:'SMED Challenge: quick tooling changeover',glos:'Glossary',help:'Guide',about:'About',nbT:'New to SMED? Beginner’s guide',tourN:'When you enter you will see a 1-minute guided tour. The timer starts when you finish it.',devBy:'Developed by',devRole:'Professor, consultant and researcher in operations and supply chain',tourB:'Show guided tour',skip:'Skip tour',prev:'Back',nextS:'Next',go:'Let’s start!',search:'Search term…',paso:'Step',h1:'SMED Challenge: rebuild the press-brake changeover, round by round',sub:'Lean Tools Certification · ABB MTY 1.0 · 45 minutes · 5 rounds · 14 challenges · automatic 0–100 score',
 insT:'How it works',rndT:'Rounds',thR:'Round',thM:'Mission',thP:'Pts',thMin:'Min',scale:'Scale: 90–100 Outstanding · 80–89 Very good · 70–79 Pass · below 70 Fail. Synthetic data for teaching; not actual ABB results.',
 reg:'Sign-in',fNom:'Full name',fEmp:'Employee number',fArea:'Area',sel:'Select…',fab:'Fabrication',otra:'Other',fOk:'I read how it works and will complete the challenge individually.',start:'Start challenge (45 min)',
 reset:'Reset',fs:'Full screen',lnA:'Current method',lnP:'Your proposal',wfT:'Stop time by stage',mapT:'Mission map',mapN:'Number = Bloom level · green: full · amber: partial · grey: no points',
@@ -310,17 +333,51 @@ colR:'Challenge',colL:'Level',colS:'Points',colT:'Attempts',colH:'Hint',yesS:'Ye
 helpB:'<p><b>Simulator.</b> “Play” runs the changeover; x60 means 1 minute per second. Top: current method; bottom: your proposal, updated every round.</p><p><b>Rounds.</b> They follow Shingo’s stages: observe and measure, separate, convert, streamline and standardize.</p><p><b>Scoring.</b> First attempt 100 %, second 50 %, the hint costs 20 %. After checking, the expected answer is shown and the proposal continues with the validated solution.</p><p><b>Cards.</b> Drag them with the mouse, or tap them and then tap the target zone.</p>'}};
 const T=k=>U[lang][k]??U.es[k];
 
-const GLOS=[['SMED (Single-Minute Exchange of Die)','Método de Shingo para cambiar de modelo en menos de 10 minutos (un dígito).','Shingo’s method to change over in under 10 minutes (single digit).'],
-['Tiempo de cambio / Changeover time','De la última pieza buena del modelo anterior a la primera pieza buena del siguiente.','From the last good part of the previous model to the first good part of the next.'],
-['Tarea interna / Internal task','Solo puede hacerse con la máquina parada.','Can only be done with the machine stopped.'],['Tarea externa / External task','Puede hacerse con la máquina en marcha, antes o después del paro.','Can be done while the machine runs, before or after the stop.'],
-['Separar / Separate','Etapa 1: sacar del paro lo que ya era externo.','Stage 1: move out of the stop what was already external.'],['Convertir / Convert','Etapa 2: preparar fuera de la máquina lo que hoy obliga a pararla.','Stage 2: prepare off the machine what now forces a stop.'],
-['Racionalizar / Streamline','Etapa 3: acortar lo que queda: sujeción rápida, eliminar ajustes, trabajo en paralelo.','Stage 3: shorten what remains: quick clamping, no adjustments, parallel work.'],
-['Preajuste / Presetting','Medir y ajustar el herramental fuera de la máquina para montarlo sin pruebas.','Measuring and setting tooling off the machine so it mounts without trials.'],
-['DNC (Direct Numerical Control)','Envío del programa CNC por red antes del cambio.','Sending the CNC program over the network before the changeover.'],
-['FAI (First Article Inspection)','Liberación de calidad de la primera pieza.','Quality release of the first part.'],['Takt','Ritmo de producción requerido por la demanda (s/pieza).','Production pace required by demand (s/part).'],
-['Restricción / Constraint','Recurso que limita la salida de todo el sistema (TOC, Theory of Constraints).','Resource that limits the output of the whole system (TOC, Theory of Constraints).'],
-['EPEI (Every Part Every Interval)','Intervalo en que se puede producir cada número de parte; baja cuando el cambio es corto.','Interval in which every part number can be produced; it drops when changeovers are short.'],
-['Trabajo estándar / Standard work','Secuencia, tiempos y responsables documentados del cambio.','Documented sequence, times and owners of the changeover.']];
+const GLOS=[
+['SMED (Single-Minute Exchange of Die)','SMED (Single-Minute Exchange of Die)','Método de Shigeo Shingo para cambiar de modelo en menos de 10 minutos (un dígito).','Shigeo Shingo’s method to change over in under 10 minutes (single digit).'],
+['Tiempo de cambio','Changeover time','De la última pieza buena del modelo anterior a la primera pieza buena del siguiente.','From the last good part of the previous model to the first good part of the next.'],
+['Tarea interna','Internal task','Solo puede hacerse con la máquina parada; por ejemplo, montar el punzón.','Can only be done with the machine stopped; for example, mounting the punch.'],
+['Tarea externa','External task','Puede hacerse con la máquina en marcha, antes o después del paro; por ejemplo, traer el herramental.','Can be done while the machine runs, before or after the stop; for example, fetching tooling.'],
+['Separar','Separate','Etapa 1 de Shingo: sacar del paro lo que ya era externo.','Shingo’s stage 1: move out of the stop what was already external.'],
+['Convertir','Convert','Etapa 2: preparar fuera de la máquina lo que hoy obliga a pararla.','Stage 2: prepare off the machine what now forces a stop.'],
+['Racionalizar','Streamline','Etapa 3: acortar lo interno y lo externo restante: sujeción rápida, eliminar ajustes, trabajo en paralelo.','Stage 3: shorten remaining internal and external work: quick clamping, no adjustments, parallel work.'],
+['Estandarizar','Standardize','Documentar y sostener el nuevo método: secuencia, tiempos, responsables y auditoría.','Document and sustain the new method: sequence, times, owners and audit.'],
+['Preajuste','Presetting','Medir y ajustar el herramental fuera de la máquina para montarlo sin pruebas.','Measuring and setting tooling off the machine so it mounts without trials.'],
+['Base de cambio rápido','Quick-change base','Base con referencias fijas que posiciona el herramental sin alinear.','Base with fixed references that positions tooling without alignment.'],
+['Sujeción rápida','Quick clamping','Sujetadores hidráulicos o de leva que sustituyen tornillos.','Hydraulic or cam clamps that replace bolts.'],
+['DNC (Direct Numerical Control)','DNC (Direct Numerical Control)','Envío del programa CNC por red antes del cambio.','Sending the CNC program over the network before the changeover.'],
+['Dobladora CNC (Computer Numerical Control)','CNC press brake (Computer Numerical Control)','Máquina que dobla lámina con un punzón superior y una matriz inferior.','Machine that bends sheet metal with an upper punch and a lower die.'],
+['Punzón y matriz','Punch and die','Herramental superior e inferior de la dobladora; cambian según el modelo.','Upper and lower tooling of the press brake; they change with the model.'],
+['Topes traseros','Back gauges','Topes que posicionan la lámina para cada doblez; se programan por modelo.','Stops that position the sheet for each bend; programmed per model.'],
+['Prueba y error','Trial and error','Ajustes repetidos hasta lograr una pieza buena; desperdicio que SMED elimina.','Repeated adjustments until a good part is made; waste that SMED removes.'],
+['FAI (First Article Inspection)','FAI (First Article Inspection)','Liberación de calidad de la primera pieza; se acelera, no se elimina.','Quality release of the first part; it is sped up, not removed.'],
+['Plantilla pasa/no pasa','Go/no-go template','Calibrador que indica de inmediato si la pieza cumple.','Gauge that shows at once whether the part conforms.'],
+['Trabajo en paralelo','Parallel work','Dos personas hacen tareas internas al mismo tiempo, respetando precedencias.','Two people do internal tasks at the same time, respecting precedences.'],
+['Precedencia','Precedence','Tarea que debe terminar antes de que otra empiece (retirar → montar → doblar → FAI).','Task that must finish before another starts (remove → mount → bend → FAI).'],
+['Checklist pre-cambio','Pre-change checklist','Lista que confirma, antes del paro, que todo lo externo está listo.','List that confirms, before the stop, that all external work is ready.'],
+['Video SMED','SMED video','Grabación del cambio completo para medir y analizar cada elemento.','Recording of the full changeover to measure and analyze each element.'],
+['Tablero de sombras','Shadow board','Tablero con la silueta de cada herramienta en el punto de uso.','Board with the outline of each tool at the point of use.'],
+['Takt','Takt','Ritmo de producción requerido por la demanda (s/pieza).','Production pace required by demand (s/part).'],
+['Restricción (TOC, Theory of Constraints)','Constraint (TOC, Theory of Constraints)','Recurso que limita la salida de todo el sistema; un minuto perdido ahí es un minuto perdido de la planta.','Resource that limits the output of the whole system; a minute lost there is a minute lost for the plant.'],
+['Tamaño de lote','Batch size','Cantidad producida entre cambios; cambios cortos permiten lotes pequeños.','Quantity produced between changeovers; short changeovers allow small batches.'],
+['EPEI (Every Part Every Interval)','EPEI (Every Part Every Interval)','Intervalo en que se puede producir cada número de parte; baja cuando el cambio es corto.','Interval in which every part number can be produced; it drops when changeovers are short.'],
+['Trabajo estándar','Standard work','Secuencia, tiempos y responsables documentados del cambio.','Documented sequence, times and owners of the changeover.']];
+const TILES=[['ti',{es:'Tarea interna',en:'Internal task'},{es:'Solo con la máquina parada. Ej.: montar el punzón.',en:'Only with the machine stopped. E.g., mounting the punch.'}],
+['te',{es:'Tarea externa',en:'External task'},{es:'Con la máquina en marcha. Ej.: traer el herramental.',en:'While the machine runs. E.g., fetching tooling.'}],
+['tt',{es:'Tiempo de cambio',en:'Changeover time'},{es:'De la última pieza buena de A a la primera buena de C.',en:'From the last good part A to the first good part C.'}],
+['tt',{es:'Meta SMED',en:'SMED target'},{es:'Cambio en menos de 10 minutos (un dígito).',en:'Changeover under 10 minutes (single digit).'}],
+['',{es:'Cómo se califica',en:'How it is scored'},{es:'Intento 1 vale 100 %, intento 2 vale 50 %, la pista resta 20 %.',en:'Attempt 1 is worth 100 %, attempt 2 50 %, the hint costs 20 %.'}],
+['',{es:'Cómo se juega',en:'How to play'},{es:'Lee la misión, opera el simulador, responde y presiona «Comprobar».',en:'Read the mission, run the simulator, answer and press “Check”.'}]];
+const TOUR=[
+['#hdr',{es:'Bienvenido al Reto SMED',en:'Welcome to the SMED Challenge'},{es:'Arriba tienes el cronómetro de 45 minutos, la Guía, el Glosario, Acerca de y el cambio de idioma ES / EN.',en:'Up top you have the 45-minute timer, the Guide, the Glossary, About and the ES / EN language switch.'}],
+['.now',{es:'Barra «Ahora:»',en:'“Now:” bar'},{es:'Te dice la siguiente acción, la ronda y el número de reto. Si no sabes qué hacer, léela.',en:'It tells you the next action, the round and the challenge number. If unsure what to do, read it.'}],
+['#ch',{es:'Tarjeta del reto',en:'Challenge card'},{es:'Aquí respondes. «Comprobar» califica: intento 1 vale 100 % e intento 2, 50 %. La pista resta 20 %.',en:'Answer here. “Check” scores it: attempt 1 is worth 100 % and attempt 2, 50 %. The hint costs 20 %.'}],
+['#simCtl',{es:'Controles del simulador',en:'Simulator controls'},{es:'Reproduce o pausa, reinicia y elige la velocidad: x60 es 1 minuto por segundo. La barra mueve el tiempo.',en:'Play or pause, reset and choose the speed: x60 is 1 minute per second. The slider moves time.'}],
+['#stage',{es:'La dobladora',en:'The press brake'},{es:'Arriba, el método actual; abajo, tu propuesta (desde la ronda 2). Semáforo rojo = máquina parada. El técnico de casco morado es el técnico 2.',en:'Top: current method; bottom: your proposal (from round 2). Red light = machine stopped. The purple-helmet worker is technician 2.'}],
+['#ro',{es:'Lectura de resultados',en:'Results readout'},{es:'Paro actual contra tu propuesta, ahorro por cambio y beneficio semanal en horas y piezas.',en:'Current stop vs your proposal, saving per changeover and weekly benefit in hours and parts.'}],
+['#gw',{es:'Línea de tiempo',en:'Timeline'},{es:'Rojo = máquina parada; verde = trabajo con la máquina en marcha. En la ronda 1 está oculta hasta que mides el cambio.',en:'Red = machine stopped; green = work while running. In round 1 it is hidden until you measure the changeover.'}],
+['#wfCard',{es:'Evolución del paro',en:'Stop time by stage'},{es:'Se llena al validar cada etapa. La línea azul es la meta de 10 minutos.',en:'It fills as each stage is validated. The blue line is the 10-minute target.'}],
+['#mapCard',{es:'Mapa de la misión',en:'Mission map'},{es:'Cada círculo es un reto; el número es su nivel de Bloom. Verde: completo; ámbar: parcial; gris: sin puntos.',en:'Each circle is a challenge; the number is its Bloom level. Green: full; amber: partial; grey: no points.'}]];
 
 /* ---------- datos del proceso ---------- */
 const TK=[
@@ -426,6 +483,8 @@ const curReto=()=>flat()[S.idx];
 function i18n(){document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>{const v=T(e.dataset.t);if(typeof v==='string')e.textContent=v});
   $('lES').className=lang==='es'?'on':'';$('lEN').className=lang==='en'?'on':'';
   $('insL').innerHTML=T('ins').map(x=>`<li>${esc(x)}</li>`).join('');
+  $('tiles').innerHTML=TILES.map(([c,a,b])=>`<div class="${c}"><b>${esc(N(a))}</b>${esc(N(b))}</div>`).join('');
+  $('stv').innerHTML=(lang==='es'?['Observar','Separar','Convertir','Racionalizar','Estandarizar']:['Observe','Separate','Convert','Streamline','Standardize']).map(x=>`<span>${x}</span>`).join('→');
   $('rndB').innerHTML=ROUNDS.map((r,i)=>`<tr><td><b>${i+1}. ${esc(N(r.n))}</b></td><td>${esc(N(r.mis))}</td><td class="n">${[19,21,19,20,21][i]}</td><td class="n">${r.min}</td></tr>`).join('');
 }
 function setLang(l){lang=l;try{localStorage.setItem('retosmed:lang',l)}catch(e){}i18n();if(S&&!S.done&&!$('vReto').classList.contains('hide')){renderAll()}else if(S&&S.done&&!$('vRes').classList.contains('hide'))showResult()}
@@ -437,7 +496,7 @@ $('fReg').addEventListener('submit',e=>{e.preventDefault();
   if(!area)return $('eReg').textContent=T('eArea');if(!$('iOk').checked)return $('eReg').textContent=T('eOk');
   const prev=load(emp);
   if(prev&&!prev.done&&prev.name===nom)S=prev;
-  else S={name:nom,id:emp,area,start:Date.now(),idx:0,intro:true,res:{},cls:{},match:{},km:{},asg:{},ord:null,wt:{},done:false,attempt:(prev?prev.attempt||1:0)+1};
+  else S={name:nom,id:emp,area,start:null,tourDone:false,idx:0,intro:true,res:{},cls:{},match:{},km:{},asg:{},ord:null,wt:{},done:false,attempt:(prev?prev.attempt||1:0)+1};
   save();startReto();
 });
 function startReto(){
@@ -446,8 +505,9 @@ function startReto(){
   $('who').classList.remove('hide');$('timer').classList.remove('hide');$('who').textContent=S.name+' · '+S.id;
   renderAll();t=T0;draw();
   clearInterval(tick);tick=setInterval(clock,500);clock();
+  if(!S.tourDone&&S.start==null)setTimeout(()=>startTour(),350);
 }
-function clock(){if(!S||S.done)return;const left=DUR*60-(Date.now()-S.start)/1000;$('timer').textContent=fmt(Math.max(0,left)/60)+' / '+DUR+':00';$('timer').classList.toggle('warn',left<300);if(left<=0)finish(true)}
+function clock(){if(!S||S.done)return;if(S.start==null){$('timer').textContent=DUR+':00 / '+DUR+':00';return}const left=DUR*60-(Date.now()-S.start)/1000;$('timer').textContent=fmt(Math.max(0,left)/60)+' / '+DUR+':00';$('timer').classList.toggle('warn',left<300);if(left<=0)finish(true)}
 
 /* ---------- propuesta y escenarios ---------- */
 const rnd=()=>{let c=0;for(let i=0;i<R.length;i++){if(S.idx<c+R[i].length)return i;c+=R[i].length}return R.length-1};
@@ -689,9 +749,25 @@ $('bNew').addEventListener('click',()=>{$('vRes').classList.add('hide');$('vInic
 
 /* ---------- diálogos ---------- */
 const modal=(h)=>{$('dBody').innerHTML=h;$('dAct').innerHTML=`<button class="go" id="dC">${T('close')}</button>`;$('dlg').classList.remove('hide');$('dC').onclick=()=>$('dlg').classList.add('hide');$('dC').focus()};
-$('bHelp').addEventListener('click',()=>modal(`<h2>${T('helpT')}</h2>${T('helpB')}`));
-$('bGlos').addEventListener('click',()=>modal(`<h2>${T('glosT')}</h2><dl class="gl">${GLOS.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(lang==='es'?g[1]:g[2])}</dd>`).join('')}</dl>`));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').classList.add('hide')});
+$('bHelp').addEventListener('click',()=>{const inR=!$('vReto').classList.contains('hide');modal(`<h2>${T('nbT')}</h2><div class="tiles">${TILES.map(([c,a,b])=>`<div class="${c}"><b>${esc(N(a))}</b>${esc(N(b))}</div>`).join('')}</div><h3 style="margin-top:14px">${T('insT')}</h3><ol>${T('ins').map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${T('helpB')}`+(inR?`<button class="go" id="bTour">${T('tourB')}</button>`:''));if($('bTour'))$('bTour').onclick=()=>{$('dlg').classList.add('hide');startTour()}});
+function glosList(q){q=(q||'').toLowerCase();return GLOS.filter(g=>!q||g.join(' ').toLowerCase().includes(q)).map(g=>`<dt>${esc(lang==='es'?g[0]:g[1])}</dt><dd>${esc(lang==='es'?g[2]:g[3])}</dd>`).join('')}
+$('bGlos').addEventListener('click',()=>{modal(`<h2>${T('glosT')} · ${GLOS.length}</h2><input type="text" id="gq" placeholder="${T('search')}" aria-label="${T('search')}"><dl class="gl" id="gl">${glosList('')}</dl>`);$('gq').oninput=e=>{$('gl').innerHTML=glosList(e.target.value)};$('gq').focus()});
+const ABOUT={es:`<p><b>Reto SMED: cambio rápido de herramental</b> · versión 1.1 · diciembre de 2026. Práctica individual para la Certificación Lean Tools de ABB Planta MTY 1.0.</p><h3>Autor</h3><p><b>Jesús Vázquez Hernández, Ph.D.</b> Profesor, consultor e investigador en estrategia, operaciones, cadena de suministro y transformación digital, con más de 25 años de experiencia en proyectos de transformación (TOC, Lean y Six Sigma). Sensei en el modelo de producción japonés TPS/NPS (Japón, 2024), Investigador Nacional Nivel I del SNII, Instructor Master de APICS/ASCM y líder del programa «Supply Chain Management: Leading with AI and Digital Transformation» en MIT Professional Education.</p><p><a class="btn" href="https://www.linkedin.com/in/jvazquezh/" target="_blank" rel="noopener">LinkedIn · linkedin.com/in/jvazquezh</a></p><h3>Cómo citar</h3><p>Vázquez Hernández, J. (2026). <i>Reto SMED: cambio rápido de herramental</i> [Simulador educativo]. https://jvazquezh79-svg.github.io/abb-reto-smed/</p><h3>Datos y derechos</h3><p>Los datos son sintéticos y no representan información de ABB. El avance se guarda solo en este navegador. © 2027 Jesús Vázquez Hernández, Ph.D. Todos los derechos reservados. Se prohíbe su reproducción, distribución, modificación o uso comercial sin autorización previa y por escrito del autor.</p>`,
+en:`<p><b>SMED Challenge: quick tooling changeover</b> · version 1.1 · December 2026. Individual practice for the Lean Tools Certification at ABB Plant MTY 1.0.</p><h3>Author</h3><p><b>Jesús Vázquez Hernández, Ph.D.</b> Professor, consultant and researcher in strategy, operations, supply chain and digital transformation, with over 25 years of experience in transformation projects (TOC, Lean and Six Sigma). Sensei in the Japanese TPS/NPS production model (Japan, 2024), National Researcher Level I (SNII, Mexico), APICS/ASCM Master Instructor and program lead of “Supply Chain Management: Leading with AI and Digital Transformation” at MIT Professional Education.</p><p><a class="btn" href="https://www.linkedin.com/in/jvazquezh/" target="_blank" rel="noopener">LinkedIn · linkedin.com/in/jvazquezh</a></p><h3>How to cite</h3><p>Vázquez Hernández, J. (2026). <i>SMED Challenge: quick tooling changeover</i> [Educational simulator]. https://jvazquezh79-svg.github.io/abb-reto-smed/</p><h3>Data and rights</h3><p>Data are synthetic and do not represent ABB information. Progress is stored only in this browser. © 2027 Jesús Vázquez Hernández, Ph.D. All rights reserved. Reproduction, distribution, modification or commercial use without the author’s prior written permission is prohibited.</p>`};
+$('bAbout').addEventListener('click',()=>modal(`<h2>${T('about')}</h2><div class="about">${ABOUT[lang]}</div>`));
+/* ---------- recorrido guiado ---------- */
+let TI=-1;
+function startTour(){if($('vReto').classList.contains('hide'))return;setPlay(false);TI=0;$('tour').classList.remove('hide');tourShow()}
+function endTour(){TI=-1;$('tour').classList.add('hide');if(S&&!S.tourDone){S.tourDone=true}if(S&&S.start==null){S.start=Date.now()}if(S)save();clock()}
+function tourShow(){const st=TOUR[TI],el=document.querySelector(st[0]);if(!el){endTour();return}
+  el.scrollIntoView({block:'center'});requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),pd=6,hl=$('tHl'),tip=$('tTip');
+  hl.style.left=(r.left-pd)+'px';hl.style.top=(r.top-pd)+'px';hl.style.width=(r.width+pd*2)+'px';hl.style.height=(Math.min(r.height,innerHeight-20)+pd*2)+'px';
+  tip.innerHTML=`<span class="tn">${T('paso')} ${TI+1} / ${TOUR.length}</span><h3>${esc(N(st[1]))}</h3><p>${esc(N(st[2]))}</p><div class="act" style="margin-top:0">${TI>0?`<button id="tP">${T('prev')}</button>`:''}${TI<TOUR.length-1?`<button class="go" id="tN">${T('nextS')}</button>`:`<button class="go" id="tN">${T('go')}</button>`}<button id="tS">${T('skip')}</button></div>`;
+  const tw=Math.min(400,innerWidth-32),th=tip.offsetHeight||190;let x=Math.min(Math.max(16,r.left),innerWidth-tw-16),y=r.bottom+14;
+  if(y+th>innerHeight-10)y=r.top-th-14;if(y<10)y=Math.max(10,innerHeight-th-16);tip.style.left=x+'px';tip.style.top=y+'px';
+  if($('tP'))$('tP').onclick=()=>{TI--;tourShow()};$('tN').onclick=()=>{if(TI<TOUR.length-1){TI++;tourShow()}else endTour()};$('tS').onclick=endTour;$('tN').focus()})}
+addEventListener('resize',()=>{if(TI>=0)tourShow()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('dlg').classList.add('hide');if(TI>=0)endTour()}});
 
 /* ---------- facilitador ---------- */
 function route(){const fac=location.hash==='#facilitador';
